@@ -1038,11 +1038,11 @@ impl ::std::convert::TryFrom<::std::string::String> for CrawlRequestDtoSitemap {
 #[doc = "`CrawlStatusEnvelopeDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct CrawlStatusEnvelopeDto {
-    pub data: CrawlStatusResponseDto,
+    pub data: CrawlStatusPageDto,
 }
-#[doc = "`CrawlStatusResponseDto`"]
+#[doc = "`CrawlStatusPageDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct CrawlStatusResponseDto {
+pub struct CrawlStatusPageDto {
     #[doc = "Pages scraped so far."]
     pub completed: i64,
     #[doc = "Credits consumed so far. One per scraped page."]
@@ -1053,7 +1053,15 @@ pub struct CrawlStatusResponseDto {
     #[doc = "The crawl or batch id."]
     pub id: ::std::string::String,
     #[doc = "Which kind of job this is."]
-    pub kind: CrawlStatusResponseDtoKind,
+    pub kind: CrawlStatusPageDtoKind,
+    #[doc = "Pass this as offset to read the next pages; null once every page has been returned."]
+    #[serde(
+        rename = "nextOffset",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub next_offset: ::std::option::Option<i64>,
+    #[doc = "Position of the first page in this response."]
+    pub offset: i64,
     #[doc = "Per-page status and results."]
     pub pages: ::std::vec::Vec<CrawlPageResultDto>,
     #[doc = "The starting URL, for a crawl."]
@@ -1063,7 +1071,7 @@ pub struct CrawlStatusResponseDto {
     )]
     pub seed_url: ::std::option::Option<::std::string::String>,
     #[doc = "Overall job state."]
-    pub status: CrawlStatusResponseDtoStatus,
+    pub status: CrawlStatusPageDtoStatus,
     #[doc = "Total pages in this job."]
     pub total: i64,
 }
@@ -1080,13 +1088,13 @@ pub struct CrawlStatusResponseDto {
     PartialEq,
     PartialOrd,
 )]
-pub enum CrawlStatusResponseDtoKind {
+pub enum CrawlStatusPageDtoKind {
     #[serde(rename = "crawl")]
     Crawl,
     #[serde(rename = "batch")]
     Batch,
 }
-impl ::std::fmt::Display for CrawlStatusResponseDtoKind {
+impl ::std::fmt::Display for CrawlStatusPageDtoKind {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
             Self::Crawl => f.write_str("crawl"),
@@ -1094,7 +1102,7 @@ impl ::std::fmt::Display for CrawlStatusResponseDtoKind {
         }
     }
 }
-impl ::std::str::FromStr for CrawlStatusResponseDtoKind {
+impl ::std::str::FromStr for CrawlStatusPageDtoKind {
     type Err = self::error::ConversionError;
     fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
         match value {
@@ -1104,13 +1112,13 @@ impl ::std::str::FromStr for CrawlStatusResponseDtoKind {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for CrawlStatusResponseDtoKind {
+impl ::std::convert::TryFrom<&str> for CrawlStatusPageDtoKind {
     type Error = self::error::ConversionError;
     fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
         value.parse()
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for CrawlStatusResponseDtoKind {
+impl ::std::convert::TryFrom<::std::string::String> for CrawlStatusPageDtoKind {
     type Error = self::error::ConversionError;
     fn try_from(
         value: ::std::string::String,
@@ -1131,7 +1139,7 @@ impl ::std::convert::TryFrom<::std::string::String> for CrawlStatusResponseDtoKi
     PartialEq,
     PartialOrd,
 )]
-pub enum CrawlStatusResponseDtoStatus {
+pub enum CrawlStatusPageDtoStatus {
     #[serde(rename = "running")]
     Running,
     #[serde(rename = "completed")]
@@ -1141,7 +1149,7 @@ pub enum CrawlStatusResponseDtoStatus {
     #[serde(rename = "cancelled")]
     Cancelled,
 }
-impl ::std::fmt::Display for CrawlStatusResponseDtoStatus {
+impl ::std::fmt::Display for CrawlStatusPageDtoStatus {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
             Self::Running => f.write_str("running"),
@@ -1151,7 +1159,7 @@ impl ::std::fmt::Display for CrawlStatusResponseDtoStatus {
         }
     }
 }
-impl ::std::str::FromStr for CrawlStatusResponseDtoStatus {
+impl ::std::str::FromStr for CrawlStatusPageDtoStatus {
     type Err = self::error::ConversionError;
     fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
         match value {
@@ -1163,13 +1171,13 @@ impl ::std::str::FromStr for CrawlStatusResponseDtoStatus {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for CrawlStatusResponseDtoStatus {
+impl ::std::convert::TryFrom<&str> for CrawlStatusPageDtoStatus {
     type Error = self::error::ConversionError;
     fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
         value.parse()
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for CrawlStatusResponseDtoStatus {
+impl ::std::convert::TryFrom<::std::string::String> for CrawlStatusPageDtoStatus {
     type Error = self::error::ConversionError;
     fn try_from(
         value: ::std::string::String,
@@ -1590,6 +1598,9 @@ pub struct JobsIndexJobDto {
     pub board: ::std::string::String,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub company: ::std::option::Option<::std::string::String>,
+    #[doc = "The country of the job location, as a two-letter ISO 3166 code."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub country: ::std::option::Option<::std::string::String>,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub department: ::std::option::Option<::std::string::String>,
     #[doc = "Present when includeDescriptions is true."]
@@ -1614,6 +1625,9 @@ pub struct JobsIndexJobDto {
         deserialize_with = "::std::option::Option::deserialize"
     )]
     pub posted_at: ::std::option::Option<::std::string::String>,
+    #[doc = "The state or province code, for jobs in the United States, Canada and Australia."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub region: ::std::option::Option<::std::string::String>,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub remote: ::std::option::Option<bool>,
     pub title: ::std::string::String,
@@ -1636,13 +1650,16 @@ pub struct JobsIndexPayDto {
 #[doc = "`JobsIndexSearchRequestDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JobsIndexSearchRequestDto {
+    #[doc = "Only jobs in this country, as a two-letter ISO 3166 code."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub country: ::std::option::Option<::std::string::String>,
     #[doc = "Include each job description when we have it."]
     #[serde(
         rename = "includeDescriptions",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub include_descriptions: ::std::option::Option<bool>,
-    #[doc = "How many jobs to return, newest first. Defaults to 10."]
+    #[doc = "How many jobs to return, best matches first. Defaults to 10."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub limit: ::std::option::Option<::std::num::NonZeroU64>,
     #[doc = "A city, region or country the job location must mention."]
@@ -1654,7 +1671,7 @@ pub struct JobsIndexSearchRequestDto {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub posted_within_days: ::std::option::Option<::std::num::NonZeroU64>,
-    #[doc = "Words to find in the job title. Every word must appear."]
+    #[doc = "Words to find in the job title, description or skills. Every word must appear."]
     pub query: JobsIndexSearchRequestDtoQuery,
     #[doc = "Only jobs marked remote."]
     #[serde(
@@ -1713,7 +1730,7 @@ impl<'de> ::serde::Deserialize<'de> for JobsIndexSearchRequestDtoLocation {
             })
     }
 }
-#[doc = "Words to find in the job title. Every word must appear."]
+#[doc = "Words to find in the job title, description or skills. Every word must appear."]
 #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct JobsIndexSearchRequestDtoQuery(::std::string::String);

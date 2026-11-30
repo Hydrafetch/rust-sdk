@@ -7,7 +7,7 @@ def convert(node):
         return [convert(n) for n in node]
     if not isinstance(node, dict):
         return node
-    out = {k: convert(v) for k, v in node.items() if k not in ("nullable", "example", "examples")}
+    out = {k: convert(v) for k, v in node.items() if k not in ("nullable", "example", "examples", "pattern")}
     if out.get("format") == "uuid":
         out.pop("format")
     if "$ref" in out:

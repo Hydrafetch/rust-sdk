@@ -198,13 +198,33 @@ pub struct BatchOptions {
 
 pub type JobPage = crate::generated::CrawlPageResultDto;
 
-pub type Job = crate::generated::CrawlStatusResponseDto;
+pub type Job = crate::generated::CrawlStatusPageDto;
+
+/// Which pages a status call returns. `limit: Some(0)` reads only the progress.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct StatusPage {
+    pub offset: Option<u32>,
+    pub limit: Option<u32>,
+}
+
+impl StatusPage {
+    pub(crate) fn query(&self) -> Vec<(&'static str, String)> {
+        let mut query = Vec::new();
+        if let Some(offset) = self.offset {
+            query.push(("offset", offset.to_string()));
+        }
+        if let Some(limit) = self.limit {
+            query.push(("limit", limit.to_string()));
+        }
+        query
+    }
+}
 
 pub type BatchAccepted = crate::generated::BatchAcceptedDto;
 
-impl crate::generated::CrawlStatusResponseDto {
+impl crate::generated::CrawlStatusPageDto {
     pub fn is_done(&self) -> bool {
-        use crate::generated::CrawlStatusResponseDtoStatus as S;
+        use crate::generated::CrawlStatusPageDtoStatus as S;
         matches!(self.status, S::Completed | S::Failed | S::Cancelled)
     }
 }
@@ -310,6 +330,8 @@ pub type RateResultResponse = crate::generated::ResultFeedbackDataDto;
 pub struct SearchJobsOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub location: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remote_only: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -558,21 +558,29 @@ impl Client {
     }
 
     pub async fn crawl_status(&self, id: &str) -> Result<Job> {
+        self.crawl_status_page(id, StatusPage::default()).await
+    }
+
+    pub async fn crawl_status_page(&self, id: &str, page: StatusPage) -> Result<Job> {
         self.request(
             reqwest::Method::GET,
             &format!("/v1/web/crawl/{id}"),
             None,
-            &[],
+            &page.query(),
         )
         .await
     }
 
     pub async fn batch_status(&self, id: &str) -> Result<Job> {
+        self.batch_status_page(id, StatusPage::default()).await
+    }
+
+    pub async fn batch_status_page(&self, id: &str, page: StatusPage) -> Result<Job> {
         self.request(
             reqwest::Method::GET,
             &format!("/v1/web/batch/{id}"),
             None,
-            &[],
+            &page.query(),
         )
         .await
     }
@@ -698,13 +706,14 @@ impl Client {
 
     async fn poll(&self, kind: JobKind, id: &str, wait: WaitOptions) -> Result<Job> {
         let deadline = Instant::now() + wait.timeout;
+        let progress = StatusPage {
+            offset: None,
+            limit: Some(0),
+        };
         loop {
-            let job = match kind {
-                JobKind::Crawl => self.crawl_status(id).await?,
-                JobKind::Batch => self.batch_status(id).await?,
-            };
+            let job = self.status_page(kind, id, progress).await?;
             if job.is_done() {
-                return Ok(job);
+                return self.every_page(kind, id).await;
             }
             if Instant::now() + wait.poll_interval > deadline {
                 return Err(Error::Timeout(format!(
@@ -713,6 +722,35 @@ impl Client {
                 )));
             }
             tokio::time::sleep(wait.poll_interval).await;
+        }
+    }
+
+    async fn status_page(&self, kind: JobKind, id: &str, page: StatusPage) -> Result<Job> {
+        match kind {
+            JobKind::Crawl => self.crawl_status_page(id, page).await,
+            JobKind::Batch => self.batch_status_page(id, page).await,
+        }
+    }
+
+    async fn every_page(&self, kind: JobKind, id: &str) -> Result<Job> {
+        let mut pages = Vec::new();
+        let mut offset = 0u32;
+        loop {
+            let page = StatusPage {
+                offset: Some(offset),
+                limit: None,
+            };
+            let mut job = self.status_page(kind, id, page).await?;
+            pages.append(&mut job.pages);
+            match job.next_offset.and_then(|next| u32::try_from(next).ok()) {
+                Some(next) if next > offset => offset = next,
+                _ => {
+                    job.pages = pages;
+                    job.offset = 0;
+                    job.next_offset = None;
+                    return Ok(job);
+                }
+            }
         }
     }
 }

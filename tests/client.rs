@@ -257,7 +257,7 @@ async fn per_page_options_nest_under_scrape_options() {
 }
 
 #[tokio::test]
-async fn polls_until_terminal() {
+async fn polls_progress_only_then_collects_every_page() {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/v1/web/batch"))
@@ -266,11 +266,22 @@ async fn polls_until_terminal() {
         .await;
 
     let statuses = std::sync::Mutex::new(vec!["completed", "running", "running"]);
+    let reads = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let seen = reads.clone();
     Mock::given(method("GET"))
         .and(path("/v1/web/batch/b_1"))
-        .respond_with(move |_: &Request| {
-            let next = statuses.lock().unwrap().pop().unwrap_or("completed");
-            ok(json!({ "success": true, "data": { "id": "b_1", "kind": "batch", "status": next, "seedUrl": null, "total": 1, "completed": 0, "failed": 0, "creditsUsed": 0, "pages": [] } }))
+        .respond_with(move |req: &Request| {
+            let query = req.url.query().unwrap_or("").to_string();
+            seen.lock().unwrap().push(query.clone());
+            let page = |url: &str| json!({ "url": url, "status": "completed", "depth": 0, "discoveredVia": "requested", "error": null, "errorCode": null, "retryable": null, "data": null });
+            let (status, pages, next) = if query.contains("limit=0") {
+                (statuses.lock().unwrap().pop().unwrap_or("completed"), json!([]), Value::Null)
+            } else if query.contains("offset=2") {
+                ("completed", json!([page("https://c.example")]), Value::Null)
+            } else {
+                ("completed", json!([page("https://a.example"), page("https://b.example")]), json!(2))
+            };
+            ok(json!({ "success": true, "data": { "id": "b_1", "kind": "batch", "status": status, "seedUrl": null, "total": 3, "completed": 3, "failed": 0, "creditsUsed": 3, "offset": 0, "nextOffset": next, "pages": pages } }))
         })
         .mount(&server)
         .await;
@@ -288,7 +299,19 @@ async fn polls_until_terminal() {
         .await
         .unwrap();
 
-    assert_eq!(job.status.to_string(), "completed");
+    let urls: Vec<&str> = job.pages.iter().map(|p| p.url.as_str()).collect();
+    assert_eq!(
+        urls,
+        [
+            "https://a.example",
+            "https://b.example",
+            "https://c.example"
+        ]
+    );
+    assert_eq!(job.next_offset, None);
+    let reads = reads.lock().unwrap().clone();
+    assert!(reads[..3].iter().all(|q| q == "limit=0"));
+    assert_eq!(reads[3..], ["offset=0".to_string(), "offset=2".to_string()]);
 }
 
 #[tokio::test]
@@ -302,7 +325,7 @@ async fn job_polling_times_out() {
     Mock::given(method("GET"))
         .and(path("/v1/web/batch/b_1"))
         .respond_with(ok(
-            json!({ "success": true, "data": { "id": "b_1", "kind": "batch", "status": "running", "seedUrl": null, "total": 1, "completed": 0, "failed": 0, "creditsUsed": 0, "pages": [] } }),
+            json!({ "success": true, "data": { "id": "b_1", "kind": "batch", "status": "running", "seedUrl": null, "total": 1, "completed": 0, "failed": 0, "creditsUsed": 0, "offset": 0, "nextOffset": null, "pages": [] } }),
         ))
         .mount(&server)
         .await;
@@ -402,7 +425,8 @@ async fn search_jobs_posts_the_query_and_returns_the_list() {
         .and(path("/v1/web/index/jobs/search"))
         .respond_with(ok(json!({ "success": true, "data": [{
             "title": "Data Engineer", "company": null, "domain": "acme.com", "board": "greenhouse",
-            "department": null, "location": "Berlin", "remote": false, "employmentType": null,
+            "department": null, "location": "Berlin", "country": "DE",
+            "region": null, "remote": false, "employmentType": null,
             "postedAt": null, "firstSeenAt": "2026-11-01T00:00:00Z", "url": null,
             "applyUrl": null, "pay": { "min": 70000, "max": null, "currency": "EUR", "interval": "year" }
         }] })))
@@ -687,7 +711,7 @@ async fn cancel_sends_delete_on_the_job_id() {
         Mock::given(method("DELETE"))
             .and(path(format!("/v1/web/{kind}/j_1")))
             .respond_with(ok(
-                json!({ "success": true, "data": { "id": "j_1", "kind": kind, "status": "cancelled", "seedUrl": null, "total": 1, "completed": 0, "failed": 0, "creditsUsed": 0, "pages": [] } }),
+                json!({ "success": true, "data": { "id": "j_1", "kind": kind, "status": "cancelled", "seedUrl": null, "total": 1, "completed": 0, "failed": 0, "creditsUsed": 0, "offset": 0, "nextOffset": null, "pages": [] } }),
             ))
             .mount(&server)
             .await;

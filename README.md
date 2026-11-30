@@ -125,7 +125,7 @@ let docs: Vec<&str> = m.links.iter()
     .collect();
 ```
 
-`batch` and `crawl` submit a job and poll until it finishes.
+`batch` and `crawl` submit a job, poll its progress until it finishes, then collect every page.
 
 ```rust
 use hydrafetch::{BatchOptions, Format, ScrapeOptions};
@@ -138,7 +138,7 @@ let job = hf.batch(&docs, Some(BatchOptions {
     ..Default::default()
 }), None).await?;
 
-for page in job.pages.unwrap_or_default() {
+for page in job.pages {
     let len = page.data.and_then(|d| d.markdown).map(|m| m.len());
     println!("{} {:?}", page.url, len);
 }
@@ -355,7 +355,7 @@ let hf = Client::builder()
 | `crawl(url, opts, wait)`, `batch(urls, opts, wait)` | `Job` | 1 per page |
 | `start_crawl`, `start_batch` | `String` | 1 per page |
 | `submit_batch(urls, options)` | `BatchAccepted` (`batch_id`, `status`, `invalid_urls`) | 1 per page |
-| `crawl_status(id)`, `batch_status(id)` | `Job` | free |
+| `crawl_status(id)`, `batch_status(id)`; `crawl_status_page(id, page)`, `batch_status_page(id, page)` to choose `offset` and `limit` | `Job`, up to 500 pages; follow `next_offset`, or `limit` 0 for progress only | free |
 | `cancel_crawl(id)`, `cancel_batch(id)` | `Job` | free, pages not yet read are not charged |
 | `create_monitor(&input)`, `update_monitor(id, &changes)` | `Monitor` | free; checks are charged as they run |
 | `list_monitors(page)`, `get_monitor(id)` | `Vec<Monitor>`, `Monitor` | free |

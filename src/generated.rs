@@ -715,6 +715,515 @@ impl ::std::convert::TryFrom<::std::string::String> for CallJobStateDtoStatus {
         value.parse()
     }
 }
+#[doc = "`CompanyCandidateDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyCandidateDto {
+    pub company: CompanyDto,
+    #[doc = "What matched: domain, linkedin, name, alias, partial_name, country."]
+    #[serde(rename = "matchedOn")]
+    pub matched_on: ::std::vec::Vec<::std::string::String>,
+    #[doc = "How sure we are, 0 to 1."]
+    pub score: f64,
+}
+#[doc = "`CompanyDataDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyDataDto {
+    pub company: CompanyDto,
+    #[doc = "True when we had never seen the company: we read its site for this answer and are still gathering the rest. Ask again later for a fuller record."]
+    pub enriching: bool,
+}
+#[doc = "`CompanyDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyDto {
+    #[doc = "Other names they go by."]
+    pub aliases: ::std::vec::Vec<::std::string::String>,
+    #[serde(
+        rename = "businessModel",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub business_model: ::std::option::Option<::std::string::String>,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub description: ::std::option::Option<::std::string::String>,
+    #[doc = "The main domain."]
+    pub domain: ::std::string::String,
+    #[doc = "Every domain we know is theirs, main domain first."]
+    pub domains: ::std::vec::Vec<::std::string::String>,
+    #[serde(
+        rename = "employeeCountBucket",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub employee_count_bucket: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "foundedYear",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub founded_year: ::std::option::Option<f64>,
+    pub headquarters: CompanyHeadquartersDto,
+    #[doc = "Stable id for this company."]
+    pub id: ::std::string::String,
+    #[doc = "The LinkedIn industry label."]
+    #[serde(
+        rename = "industryGroup",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub industry_group: ::std::option::Option<::std::string::String>,
+    #[serde(rename = "industrySubTags")]
+    pub industry_sub_tags: ::std::vec::Vec<::std::string::String>,
+    #[serde(
+        rename = "isListed",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub is_listed: ::std::option::Option<bool>,
+    #[serde(
+        rename = "legalName",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub legal_name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "linkedinUrl",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub linkedin_url: ::std::option::Option<::std::string::String>,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub naics: ::std::option::Option<BrandNaicsDto>,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub name: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "operatingStatus",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub operating_status: ::std::option::Option<::std::string::String>,
+    pub socials: ::std::vec::Vec<BrandSocialDto>,
+    #[doc = "Where each field came from and when it was last seen there, keyed by field name."]
+    pub sources: ::std::collections::HashMap<::std::string::String, CompanyFieldSourceDto>,
+    #[serde(
+        rename = "stockExchange",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub stock_exchange: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "stockTicker",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub stock_ticker: ::std::option::Option<::std::string::String>,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub tagline: ::std::option::Option<::std::string::String>,
+    #[doc = "When this record last changed."]
+    #[serde(rename = "updatedAt")]
+    pub updated_at: ::std::string::String,
+}
+#[doc = "`CompanyFieldSourceDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyFieldSourceDto {
+    #[doc = "When the value was last seen at that source."]
+    #[serde(rename = "seenAt")]
+    pub seen_at: ::std::string::String,
+    #[doc = "`company_website` the company says it on its own site. `public_profile` a public company profile. `public_filing` a public registry filing. `open_data` an open knowledge base. `web_mentions` independent pages that agree on it. `estimate` we worked it out rather than read it. `reviewed` a person checked it. `earlier_record` a record we held before this one."]
+    pub source: CompanyFieldSourceDtoSource,
+}
+#[doc = "`company_website` the company says it on its own site. `public_profile` a public company profile. `public_filing` a public registry filing. `open_data` an open knowledge base. `web_mentions` independent pages that agree on it. `estimate` we worked it out rather than read it. `reviewed` a person checked it. `earlier_record` a record we held before this one."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum CompanyFieldSourceDtoSource {
+    #[serde(rename = "company_website")]
+    CompanyWebsite,
+    #[serde(rename = "estimate")]
+    Estimate,
+    #[serde(rename = "reviewed")]
+    Reviewed,
+    #[serde(rename = "public_profile")]
+    PublicProfile,
+    #[serde(rename = "public_filing")]
+    PublicFiling,
+    #[serde(rename = "open_data")]
+    OpenData,
+    #[serde(rename = "web_mentions")]
+    WebMentions,
+    #[serde(rename = "earlier_record")]
+    EarlierRecord,
+}
+impl ::std::fmt::Display for CompanyFieldSourceDtoSource {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::CompanyWebsite => f.write_str("company_website"),
+            Self::Estimate => f.write_str("estimate"),
+            Self::Reviewed => f.write_str("reviewed"),
+            Self::PublicProfile => f.write_str("public_profile"),
+            Self::PublicFiling => f.write_str("public_filing"),
+            Self::OpenData => f.write_str("open_data"),
+            Self::WebMentions => f.write_str("web_mentions"),
+            Self::EarlierRecord => f.write_str("earlier_record"),
+        }
+    }
+}
+impl ::std::str::FromStr for CompanyFieldSourceDtoSource {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "company_website" => Ok(Self::CompanyWebsite),
+            "estimate" => Ok(Self::Estimate),
+            "reviewed" => Ok(Self::Reviewed),
+            "public_profile" => Ok(Self::PublicProfile),
+            "public_filing" => Ok(Self::PublicFiling),
+            "open_data" => Ok(Self::OpenData),
+            "web_mentions" => Ok(Self::WebMentions),
+            "earlier_record" => Ok(Self::EarlierRecord),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for CompanyFieldSourceDtoSource {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for CompanyFieldSourceDtoSource {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+#[doc = "`CompanyHeadquartersDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyHeadquartersDto {
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub city: ::std::option::Option<::std::string::String>,
+    #[doc = "Two-letter ISO 3166 code."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub country: ::std::option::Option<::std::string::String>,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub region: ::std::option::Option<::std::string::String>,
+}
+#[doc = "`CompanyResolveDataDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyResolveDataDto {
+    #[doc = "Best first. Empty when nothing matched."]
+    pub candidates: ::std::vec::Vec<CompanyCandidateDto>,
+}
+#[doc = "`CompanyResolveRequestDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyResolveRequestDto {
+    #[doc = "The headquarters country you expect, as a two-letter ISO 3166 code."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub country: ::std::option::Option<::std::string::String>,
+    #[doc = "A domain you believe is theirs. A match ranks first."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub domain: ::std::option::Option<::std::string::String>,
+    #[doc = "A LinkedIn page you believe is theirs. A match ranks first."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub linkedin: ::std::option::Option<::std::string::String>,
+    #[doc = "The company name as you have it."]
+    pub name: CompanyResolveRequestDtoName,
+}
+#[doc = "The company name as you have it."]
+#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct CompanyResolveRequestDtoName(::std::string::String);
+impl ::std::ops::Deref for CompanyResolveRequestDtoName {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<CompanyResolveRequestDtoName> for ::std::string::String {
+    fn from(value: CompanyResolveRequestDtoName) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for CompanyResolveRequestDtoName {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 200usize {
+            return Err("longer than 200 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for CompanyResolveRequestDtoName {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for CompanyResolveRequestDtoName {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for CompanyResolveRequestDtoName {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+#[doc = "`CompanyResolveResponseDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyResolveResponseDto {
+    pub data: CompanyResolveDataDto,
+}
+#[doc = "`CompanyResponseDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanyResponseDto {
+    #[doc = "Null when we could not find the company. A miss is free."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub data: ::std::option::Option<CompanyDataDto>,
+}
+#[doc = "`CompanySearchDataDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanySearchDataDto {
+    #[doc = "Pass this as cursor for the next page. Null on the last page."]
+    #[serde(
+        rename = "nextCursor",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub next_cursor: ::std::option::Option<::std::string::String>,
+    pub results: ::std::vec::Vec<CompanyDto>,
+    #[doc = "Matches across all pages, when asked for."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub total: ::std::option::Option<f64>,
+    #[doc = "True when there are at least this many matches but we stopped counting."]
+    #[serde(
+        rename = "totalIsLowerBound",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub total_is_lower_bound: ::std::option::Option<bool>,
+}
+#[doc = "`CompanySearchRequestDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanySearchRequestDto {
+    #[doc = "Headquarters countries as two-letter ISO 3166 codes (any of them). `unknown` matches companies with no country on file."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub countries: ::std::vec::Vec<::std::string::String>,
+    #[doc = "The nextCursor from the previous page. Send the same filters with it."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub cursor: ::std::option::Option<::std::string::String>,
+    #[doc = "Only the company at this domain, matching its main domain or any domain it has used."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub domain: ::std::option::Option<::std::string::String>,
+    #[doc = "Employee count buckets (any of them). `unknown` matches companies with no headcount on file."]
+    #[serde(
+        rename = "employeeCountBuckets",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
+    pub employee_count_buckets: ::std::vec::Vec<CompanySearchRequestDtoEmployeeCountBucketsItem>,
+    #[doc = "Founded in or before this year."]
+    #[serde(
+        rename = "foundedYearMax",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub founded_year_max: ::std::option::Option<i64>,
+    #[doc = "Founded in or after this year."]
+    #[serde(
+        rename = "foundedYearMin",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub founded_year_min: ::std::option::Option<i64>,
+    #[doc = "Also return the number of companies that match across all pages. Free. Above 10,000 it is reported as 10,000 with totalIsLowerBound set."]
+    #[serde(
+        rename = "includeTotal",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub include_total: ::std::option::Option<bool>,
+    #[doc = "Industry groups (any of them), as the LinkedIn industry labels, matched without regard to case. `unknown` matches companies with no industry on file."]
+    #[serde(
+        rename = "industryGroups",
+        default,
+        skip_serializing_if = "::std::vec::Vec::is_empty"
+    )]
+    pub industry_groups: ::std::vec::Vec<::std::string::String>,
+    #[doc = "Companies per page. Each company returned costs 1 credit."]
+    #[serde(default = "defaults::default_nzu64::<::std::num::NonZeroU64, 20>")]
+    pub limit: ::std::num::NonZeroU64,
+    #[doc = "A NAICS 2022 code. Matches the code and everything beneath it, so `51` also returns 5132. The sector ranges `31-33`, `44-45` and `48-49` work too. `unknown` matches companies with no code."]
+    #[serde(
+        rename = "naicsCode",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub naics_code: ::std::option::Option<::std::string::String>,
+    #[doc = "Words to find in the company name, other names, domain or description."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub query: ::std::option::Option<CompanySearchRequestDtoQuery>,
+    #[doc = "Only companies whose record changed on or after this date. With no query, results come oldest change first, which is the order to page the whole index in."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub since: ::std::option::Option<::std::string::String>,
+}
+impl ::std::default::Default for CompanySearchRequestDto {
+    fn default() -> Self {
+        Self {
+            countries: Default::default(),
+            cursor: Default::default(),
+            domain: Default::default(),
+            employee_count_buckets: Default::default(),
+            founded_year_max: Default::default(),
+            founded_year_min: Default::default(),
+            include_total: Default::default(),
+            industry_groups: Default::default(),
+            limit: defaults::default_nzu64::<::std::num::NonZeroU64, 20>(),
+            naics_code: Default::default(),
+            query: Default::default(),
+            since: Default::default(),
+        }
+    }
+}
+#[doc = "`CompanySearchRequestDtoEmployeeCountBucketsItem`"]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum CompanySearchRequestDtoEmployeeCountBucketsItem {
+    #[serde(rename = "1-10")]
+    X110,
+    #[serde(rename = "11-50")]
+    X1150,
+    #[serde(rename = "51-200")]
+    X51200,
+    #[serde(rename = "201-500")]
+    X201500,
+    #[serde(rename = "501-1000")]
+    X5011000,
+    #[serde(rename = "1001-5000")]
+    X10015000,
+    #[serde(rename = "5001-10000")]
+    X500110000,
+    #[serde(rename = "10001+")]
+    X10001,
+    #[serde(rename = "unknown")]
+    Unknown,
+}
+impl ::std::fmt::Display for CompanySearchRequestDtoEmployeeCountBucketsItem {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::X110 => f.write_str("1-10"),
+            Self::X1150 => f.write_str("11-50"),
+            Self::X51200 => f.write_str("51-200"),
+            Self::X201500 => f.write_str("201-500"),
+            Self::X5011000 => f.write_str("501-1000"),
+            Self::X10015000 => f.write_str("1001-5000"),
+            Self::X500110000 => f.write_str("5001-10000"),
+            Self::X10001 => f.write_str("10001+"),
+            Self::Unknown => f.write_str("unknown"),
+        }
+    }
+}
+impl ::std::str::FromStr for CompanySearchRequestDtoEmployeeCountBucketsItem {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "1-10" => Ok(Self::X110),
+            "11-50" => Ok(Self::X1150),
+            "51-200" => Ok(Self::X51200),
+            "201-500" => Ok(Self::X201500),
+            "501-1000" => Ok(Self::X5011000),
+            "1001-5000" => Ok(Self::X10015000),
+            "5001-10000" => Ok(Self::X500110000),
+            "10001+" => Ok(Self::X10001),
+            "unknown" => Ok(Self::Unknown),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for CompanySearchRequestDtoEmployeeCountBucketsItem {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String>
+    for CompanySearchRequestDtoEmployeeCountBucketsItem
+{
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+#[doc = "Words to find in the company name, other names, domain or description."]
+#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct CompanySearchRequestDtoQuery(::std::string::String);
+impl ::std::ops::Deref for CompanySearchRequestDtoQuery {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<CompanySearchRequestDtoQuery> for ::std::string::String {
+    fn from(value: CompanySearchRequestDtoQuery) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for CompanySearchRequestDtoQuery {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 200usize {
+            return Err("longer than 200 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for CompanySearchRequestDtoQuery {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for CompanySearchRequestDtoQuery {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for CompanySearchRequestDtoQuery {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+#[doc = "`CompanySearchResponseDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct CompanySearchResponseDto {
+    pub data: CompanySearchDataDto,
+}
 #[doc = "`CrawlAcceptedDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct CrawlAcceptedDto {
@@ -1578,11 +2087,11 @@ pub struct JobsIndexCompanyChangesDto {
 #[doc = "`JobsIndexCountsDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JobsIndexCountsDto {
-    #[doc = "Closed since the date."]
+    #[doc = "Closed since the date. A company moving its jobs to another board does not count as closing them."]
     pub closed: i64,
     #[doc = "Open now."]
     pub open: i64,
-    #[doc = "Opened since the date."]
+    #[doc = "Opened since the date: posted on or after it, or new on a later read of a board we had already read in full. A job already listed the first time we read a company counts only when its posting date is on or after the date."]
     pub opened: i64,
 }
 #[doc = "`JobsIndexJobDto`"]
@@ -1665,7 +2174,7 @@ pub struct JobsIndexSearchRequestDto {
     #[doc = "A city, region or country the job location must mention."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub location: ::std::option::Option<JobsIndexSearchRequestDtoLocation>,
-    #[doc = "Only jobs posted in the last N days."]
+    #[doc = "Only jobs posted in the last N days. A job the board gives no date for counts from when it appeared on a board we were already reading, and is left out when it was already listed the first time we read the company."]
     #[serde(
         rename = "postedWithinDays",
         skip_serializing_if = "::std::option::Option::is_none"

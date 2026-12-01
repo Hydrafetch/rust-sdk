@@ -222,6 +222,65 @@ println!("{} opened, {} closed", changes[0].totals.opened, changes[0].totals.clo
 
 A search costs 1 credit per 10 jobs returned, and an empty one is free. Hiring changes cost 1 credit per company we have jobs for; companies we do not track yet come back empty and are free.
 
+## Companies
+
+Look up a company by its domain or LinkedIn page, find companies by industry, country, size and founding year, and match a company name to the companies it most likely is:
+
+```rust
+use hydrafetch::{CompanyResolveHints, CompanySearchOptions};
+
+if let Some(found) = hf.enrich_company("stripe.com").await? {
+    let c = &found.company;
+    println!("{:?} {:?} {:?}", c.name, c.industry_group, c.headquarters.country);
+}
+
+hf.enrich_company_by_linkedin("https://www.linkedin.com/company/stripe/").await?;
+
+let page = hf.search_companies(Some(CompanySearchOptions {
+    query: Some("payroll".into()),
+    countries: Some(vec!["DE".into(), "AT".into()]),
+    industry_groups: Some(vec!["Software Development".into()]),
+    employee_count_buckets: Some(vec!["11-50".into(), "51-200".into()]),
+    founded_year_min: Some(2015),
+    include_total: Some(true),
+    ..Default::default()
+})).await?;
+for c in &page.results {
+    println!("{} {:?}", c.domain, c.name);
+}
+
+let candidates = hf.resolve_company("Stripe", Some(CompanyResolveHints {
+    country: Some("US".into()),
+    ..Default::default()
+})).await?;
+for c in &candidates {
+    println!("{} {} {:?}", c.company.domain, c.score, c.matched_on);
+}
+```
+
+`enrich_company` returns `None` for a company we cannot find. `enriching` is true when we had not read the company's site yet: the answer has what we could read now, and asking again later returns a fuller record. Each field in `sources` says where it came from and when it was last seen there.
+
+Without a `query`, search results come in the order their records last changed, and the cursor pages through all of them. To keep your own copy in sync, page through once, then send `since` with the time you last started:
+
+```rust
+let mut cursor = None;
+loop {
+    let page = hf.search_companies(Some(CompanySearchOptions {
+        since: Some("2026-11-01".into()),
+        limit: Some(100),
+        cursor: cursor.take(),
+        ..Default::default()
+    })).await?;
+    save(&page.results);
+    match page.next_cursor {
+        Some(next) => cursor = Some(next),
+        None => break,
+    }
+}
+```
+
+Enrich costs 5 credits per company found, search 1 credit per company returned with the total free, and a match 1 credit when it returns a candidate. A company we cannot find, a search with no results and a name that matches nothing are free.
+
 ## Monitors
 
 Watch pages, a whole site or a search on a schedule and hear about what changed. Monitors are available on paid plans.
@@ -346,6 +405,9 @@ let hf = Client::builder()
 | `news(query, Option<NewsOptions>)` | `NewsResult` | 1 + 1 per article read; free when empty |
 | `search_jobs(query, Option<SearchJobsOptions>)` | `Vec<OpenJob>` | 1 per 10 jobs |
 | `hiring_changes(domains, since, Option<HiringChangesOptions>)` | `Vec<CompanyHiringChanges>` | 1 per company with jobs |
+| `enrich_company(domain)`, `enrich_company_by_linkedin(url)` | `Option<CompanyData>`, `None` when not found | 5 per company found |
+| `search_companies(Option<CompanySearchOptions>)` | `CompanySearchPage` (`results`, `next_cursor`, `total`) | 1 per company returned |
+| `resolve_company(name, Option<CompanyResolveHints>)` | `Vec<CompanyCandidate>`, best first | 1 when it returns a candidate |
 | `extract(urls, Option<ExtractOptions>)` | `ExtractResult` | 5 per URL |
 | `brand(domain)` | `serde_json::Value` | 5 |
 | `logo(domain, Option<LogoOptions>)` | `serde_json::Value` | 1 |

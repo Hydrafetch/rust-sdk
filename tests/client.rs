@@ -1,7 +1,7 @@
 use hydrafetch::{
-    BatchOptions, Client, ExtractOptions, Format, Location, MonitorChanges, MonitorInput,
-    MonitorPage, MonitorSchedule, MonitorTarget, NewsOptions, RateResultInput, Rating,
-    ScrapeOptions, SearchJobsOptions, WaitOptions,
+    BatchOptions, Client, CompanyResolveHints, CompanySearchOptions, ExtractOptions, Format,
+    Location, MonitorChanges, MonitorInput, MonitorPage, MonitorSchedule, MonitorTarget,
+    NewsOptions, RateResultInput, Rating, ScrapeOptions, SearchJobsOptions, WaitOptions,
 };
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -875,4 +875,110 @@ async fn monitor_routes() {
         .body_json()
         .unwrap();
     assert_eq!(patch, json!({ "status": "paused" }));
+}
+
+fn company_json(domain: &str) -> Value {
+    json!({
+        "id": "019df869-7af5-78eb-8454-40555bdddb70", "domain": domain, "domains": [domain],
+        "name": "Stripe", "legalName": "Stripe, LLC", "aliases": [], "description": null,
+        "tagline": null, "industryGroup": "Financial Services", "industrySubTags": [], "naics": null,
+        "headquarters": { "city": null, "region": null, "country": "US" },
+        "employeeCountBucket": "5001-10000", "foundedYear": 2010, "operatingStatus": null,
+        "businessModel": null, "isListed": false, "stockTicker": null, "stockExchange": null,
+        "linkedinUrl": "https://www.linkedin.com/company/stripe/", "socials": [],
+        "sources": { "hqCountry": { "source": "public_profile", "seenAt": "2026-11-20T06:12:00.000Z" } },
+        "updatedAt": "2026-12-01T10:14:03.000Z"
+    })
+}
+
+#[tokio::test]
+async fn enrich_company_reads_by_domain_or_linkedin_page() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v1/web/companies/enrich"))
+        .respond_with(ok(json!({ "success": true, "data": {
+            "company": company_json("stripe.com"), "enriching": false
+        } })))
+        .mount(&server)
+        .await;
+    let hf = client_for(&server).await;
+    let found = hf.enrich_company("stripe.com").await.unwrap().unwrap();
+    assert_eq!(found.company.headquarters.country.as_deref(), Some("US"));
+    assert!(!found.enriching);
+    hf.enrich_company_by_linkedin("https://www.linkedin.com/company/stripe/")
+        .await
+        .unwrap();
+    let requests = server.received_requests().await.unwrap();
+    assert_eq!(requests[0].url.query(), Some("domain=stripe.com"));
+    assert_eq!(
+        requests[1].url.query(),
+        Some("linkedin=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2Fstripe%2F")
+    );
+}
+
+#[tokio::test]
+async fn a_company_that_cannot_be_found_is_none() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v1/web/companies/enrich"))
+        .respond_with(ok(
+            json!({ "success": true, "data": null, "meta": { "requestId": "req_1" } }),
+        ))
+        .mount(&server)
+        .await;
+    let hf = client_for(&server).await;
+    assert!(hf.enrich_company("nobody.example").await.unwrap().is_none());
+}
+
+#[tokio::test]
+async fn search_companies_posts_the_filters_and_returns_the_page() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/web/companies/search"))
+        .respond_with(ok(json!({ "success": true, "data": {
+            "results": [company_json("acme.de")], "nextCursor": "eyJvIjoxfQ",
+            "total": 184, "totalIsLowerBound": false
+        } })))
+        .mount(&server)
+        .await;
+    let hf = client_for(&server).await;
+    let options = CompanySearchOptions {
+        query: Some("payroll".to_string()),
+        countries: Some(vec!["DE".to_string()]),
+        include_total: Some(true),
+        ..Default::default()
+    };
+    let page = hf.search_companies(Some(options)).await.unwrap();
+    assert_eq!(page.results[0].domain, "acme.de");
+    assert_eq!(page.next_cursor.as_deref(), Some("eyJvIjoxfQ"));
+    assert_eq!(page.total, Some(184.0));
+    let requests = server.received_requests().await.unwrap();
+    let body: Value = requests[0].body_json().unwrap();
+    assert_eq!(
+        body,
+        json!({ "query": "payroll", "countries": ["DE"], "includeTotal": true })
+    );
+}
+
+#[tokio::test]
+async fn resolve_company_sends_the_name_with_its_hints() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/web/companies/resolve"))
+        .respond_with(ok(json!({ "success": true, "data": { "candidates": [
+            { "company": company_json("stripe.com"), "score": 0.9, "matchedOn": ["name", "country"] }
+        ] } })))
+        .mount(&server)
+        .await;
+    let hf = client_for(&server).await;
+    let hints = CompanyResolveHints {
+        country: Some("US".to_string()),
+        ..Default::default()
+    };
+    let candidates = hf.resolve_company("Stripe", Some(hints)).await.unwrap();
+    assert_eq!(candidates[0].company.domain, "stripe.com");
+    assert_eq!(candidates[0].matched_on, vec!["name", "country"]);
+    let requests = server.received_requests().await.unwrap();
+    let body: Value = requests[0].body_json().unwrap();
+    assert_eq!(body, json!({ "name": "Stripe", "country": "US" }));
 }

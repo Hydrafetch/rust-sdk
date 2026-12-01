@@ -342,6 +342,61 @@ pub struct SearchJobsOptions {
     pub include_descriptions: Option<bool>,
 }
 
+/// Narrows a company search. Each company returned costs 1 credit; the total is free.
+/// `since` takes a date like 2026-11-01. Pass a page's `next_cursor` back as `cursor`, with the same filters.
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompanySearchOptions {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub countries: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub industry_groups: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub employee_count_buckets: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub naics_code: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub founded_year_min: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub founded_year_max: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub since: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_total: Option<bool>,
+}
+
+/// What else you know about the company you are matching by name.
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompanyResolveHints {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub country: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub linkedin: Option<String>,
+}
+
+pub type Company = crate::generated::CompanyDto;
+
+pub type CompanyHeadquarters = crate::generated::CompanyHeadquartersDto;
+
+pub type CompanyFieldSource = crate::generated::CompanyFieldSourceDto;
+
+pub type CompanyData = crate::generated::CompanyDataDto;
+
+pub type CompanySearchPage = crate::generated::CompanySearchDataDto;
+
+pub type CompanyCandidate = crate::generated::CompanyCandidateDto;
+
 pub type JobPay = crate::generated::JobsIndexPayDto;
 
 pub type OpenJob = crate::generated::JobsIndexJobDto;

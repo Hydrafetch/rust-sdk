@@ -17,6 +17,8 @@ PAIRS = {
     "Location": ("LocationDto", set()),
     "MonitorInput": ("CreateMonitorDto", set()),
     "MonitorChanges": ("UpdateMonitorDto", set()),
+    "CompanySearchOptions": ("CompanySearchRequestDto", set()),
+    "CompanyResolveHints": ("CompanyResolveRequestDto", {"name"}),
 }
 
 UNIONS = {

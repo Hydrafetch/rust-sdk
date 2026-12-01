@@ -35,7 +35,6 @@ struct Meta {
 #[derive(Deserialize)]
 struct Envelope {
     success: Option<bool>,
-    data: Option<Value>,
     error: Option<ApiError>,
     meta: Option<Meta>,
     poll: Option<String>,
@@ -204,7 +203,8 @@ impl Client {
                 }
             }
             let text = response.text().await.map_err(Error::Transport)?;
-            let envelope: Option<Envelope> = serde_json::from_str(&text).ok();
+            let parsed: Option<Value> = serde_json::from_str(&text).ok();
+            let envelope = parsed.as_ref().and_then(|v| Envelope::deserialize(v).ok());
 
             let failed = status >= 400
                 || envelope
@@ -251,8 +251,12 @@ impl Client {
                     return Ok(serde_json::from_value(payload)?);
                 }
             }
-            let payload = match envelope.and_then(|e| e.data) {
-                Some(data) => data,
+            let payload = match parsed {
+                Some(Value::Object(mut fields)) => match fields.remove("data") {
+                    Some(data) => data,
+                    None => Value::Object(fields),
+                },
+                Some(other) => other,
                 None if text.trim().is_empty() => Value::Null,
                 None => serde_json::from_str(&text)?,
             };
@@ -436,6 +440,62 @@ impl Client {
             &[],
         )
         .await
+    }
+
+    /// Returns one company by its domain, or `None` when we cannot find it.
+    pub async fn enrich_company(&self, domain: &str) -> Result<Option<CompanyData>> {
+        self.enrich_company_by("domain", domain).await
+    }
+
+    /// Returns one company by its LinkedIn page, or `None` when we cannot find it.
+    pub async fn enrich_company_by_linkedin(
+        &self,
+        linkedin_url: &str,
+    ) -> Result<Option<CompanyData>> {
+        self.enrich_company_by("linkedin", linkedin_url).await
+    }
+
+    async fn enrich_company_by(&self, key: &str, value: &str) -> Result<Option<CompanyData>> {
+        self.request(
+            reqwest::Method::GET,
+            "/v1/web/companies/enrich",
+            None,
+            &[(key, value.to_string())],
+        )
+        .await
+    }
+
+    /// Returns one page of companies that match the filters.
+    pub async fn search_companies(
+        &self,
+        options: Option<CompanySearchOptions>,
+    ) -> Result<CompanySearchPage> {
+        let body = Self::merge(json!({}), options);
+        self.request(
+            reqwest::Method::POST,
+            "/v1/web/companies/search",
+            Some(body),
+            &[],
+        )
+        .await
+    }
+
+    /// Matches a company name to the companies it most likely is, best first.
+    pub async fn resolve_company(
+        &self,
+        name: &str,
+        hints: Option<CompanyResolveHints>,
+    ) -> Result<Vec<CompanyCandidate>> {
+        let body = Self::merge(json!({ "name": name }), hints);
+        let data: crate::generated::CompanyResolveDataDto = self
+            .request(
+                reqwest::Method::POST,
+                "/v1/web/companies/resolve",
+                Some(body),
+                &[],
+            )
+            .await?;
+        Ok(data.candidates)
     }
 
     pub async fn extract(

@@ -1,6 +1,8 @@
 mod error;
 #[allow(clippy::all, dead_code)]
 pub mod generated;
+#[cfg(feature = "post-quantum")]
+mod tls;
 mod types;
 
 pub use error::{Error, Result};
@@ -97,10 +99,13 @@ impl ClientBuilder {
             .filter(|k| !k.is_empty())
             .ok_or(Error::MissingApiKey)?;
 
-        let http = reqwest::Client::builder()
-            .timeout(self.timeout)
-            .build()
-            .map_err(Error::Transport)?;
+        let http = reqwest::Client::builder().timeout(self.timeout);
+        #[cfg(feature = "post-quantum")]
+        let http = match tls::post_quantum_config() {
+            Some(config) => http.use_preconfigured_tls(config),
+            None => http,
+        };
+        let http = http.build().map_err(Error::Transport)?;
 
         Ok(Client {
             api_key,

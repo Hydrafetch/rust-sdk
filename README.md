@@ -394,6 +394,8 @@ let hf = Client::builder()
     .build()?;
 ```
 
+Connections use post-quantum key exchange (X25519MLKEM768) through the `post-quantum` feature, which is on by default. If your application installs its own rustls `CryptoProvider` before building the client, the client uses that instead. To build without the aws-lc-rs backend, depend on the crate with `default-features = false`.
+
 ## API reference
 
 | Method | Returns | Credits |

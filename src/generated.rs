@@ -2009,6 +2009,489 @@ pub struct ImagesRequestDto {
 pub struct ImagesResponseDto {
     pub data: WebImagesDataDto,
 }
+#[doc = "`InvestedCompanyDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestedCompanyDto {
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub domain: ::std::option::Option<::std::string::String>,
+    pub id: ::std::string::String,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub name: ::std::option::Option<::std::string::String>,
+}
+#[doc = "`InvestmentDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestmentDto {
+    pub company: InvestedCompanyDto,
+    #[serde(
+        rename = "firstInvestedAt",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub first_invested_at: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "lastInvestedAt",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub last_invested_at: ::std::option::Option<::std::string::String>,
+    #[doc = "Rounds of this company the investor took part in."]
+    pub rounds: f64,
+    pub stages: ::std::vec::Vec<::std::string::String>,
+}
+#[doc = "`InvestorDataDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorDataDto {
+    pub investor: InvestorDto,
+}
+#[doc = "`InvestorDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorDto {
+    #[doc = "Other names they go by."]
+    pub aliases: ::std::vec::Vec<::std::string::String>,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub description: ::std::option::Option<::std::string::String>,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub domain: ::std::option::Option<::std::string::String>,
+    #[serde(
+        rename = "foundedYear",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub founded_year: ::std::option::Option<f64>,
+    pub headquarters: CompanyHeadquartersDto,
+    #[doc = "Stable id for this investor."]
+    pub id: ::std::string::String,
+    #[doc = "investor for an investment firm or fund; company for an operating company that also invests."]
+    pub kind: InvestorDtoKind,
+    #[serde(
+        rename = "linkedinUrl",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub linkedin_url: ::std::option::Option<::std::string::String>,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub name: ::std::option::Option<::std::string::String>,
+    pub portfolio: InvestorPortfolioSummaryDto,
+    #[serde(
+        rename = "type",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub type_: ::std::option::Option<InvestorDtoType>,
+    #[doc = "When this record last changed."]
+    #[serde(rename = "updatedAt")]
+    pub updated_at: ::std::string::String,
+}
+#[doc = "investor for an investment firm or fund; company for an operating company that also invests."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum InvestorDtoKind {
+    #[serde(rename = "investor")]
+    Investor,
+    #[serde(rename = "company")]
+    Company,
+}
+impl ::std::fmt::Display for InvestorDtoKind {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Investor => f.write_str("investor"),
+            Self::Company => f.write_str("company"),
+        }
+    }
+}
+impl ::std::str::FromStr for InvestorDtoKind {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "investor" => Ok(Self::Investor),
+            "company" => Ok(Self::Company),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for InvestorDtoKind {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for InvestorDtoKind {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+#[doc = "`InvestorDtoType`"]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum InvestorDtoType {
+    #[serde(rename = "vc")]
+    Vc,
+    #[serde(rename = "pe")]
+    Pe,
+    #[serde(rename = "cvc")]
+    Cvc,
+    #[serde(rename = "growth")]
+    Growth,
+    #[serde(rename = "family_office")]
+    FamilyOffice,
+    #[serde(rename = "accelerator")]
+    Accelerator,
+    #[serde(rename = "syndicate")]
+    Syndicate,
+    #[serde(rename = "angel_network")]
+    AngelNetwork,
+    #[serde(rename = "angel")]
+    Angel,
+    #[serde(rename = "other")]
+    Other,
+}
+impl ::std::fmt::Display for InvestorDtoType {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Vc => f.write_str("vc"),
+            Self::Pe => f.write_str("pe"),
+            Self::Cvc => f.write_str("cvc"),
+            Self::Growth => f.write_str("growth"),
+            Self::FamilyOffice => f.write_str("family_office"),
+            Self::Accelerator => f.write_str("accelerator"),
+            Self::Syndicate => f.write_str("syndicate"),
+            Self::AngelNetwork => f.write_str("angel_network"),
+            Self::Angel => f.write_str("angel"),
+            Self::Other => f.write_str("other"),
+        }
+    }
+}
+impl ::std::str::FromStr for InvestorDtoType {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "vc" => Ok(Self::Vc),
+            "pe" => Ok(Self::Pe),
+            "cvc" => Ok(Self::Cvc),
+            "growth" => Ok(Self::Growth),
+            "family_office" => Ok(Self::FamilyOffice),
+            "accelerator" => Ok(Self::Accelerator),
+            "syndicate" => Ok(Self::Syndicate),
+            "angel_network" => Ok(Self::AngelNetwork),
+            "angel" => Ok(Self::Angel),
+            "other" => Ok(Self::Other),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for InvestorDtoType {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for InvestorDtoType {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+#[doc = "`InvestorPortfolioDataDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorPortfolioDataDto {
+    pub companies: ::std::vec::Vec<InvestmentDto>,
+    #[doc = "Pass this as cursor for the next page. Null on the last page."]
+    #[serde(
+        rename = "nextCursor",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub next_cursor: ::std::option::Option<::std::string::String>,
+    #[doc = "Companies in the whole portfolio."]
+    pub total: f64,
+}
+#[doc = "`InvestorPortfolioResponseDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorPortfolioResponseDto {
+    #[doc = "Null when we hold no investor with this id. A miss is free."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub data: ::std::option::Option<InvestorPortfolioDataDto>,
+}
+#[doc = "`InvestorPortfolioSummaryDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorPortfolioSummaryDto {
+    #[doc = "Companies backed, across the rounds we know of."]
+    pub companies: f64,
+    #[doc = "Date of the earliest round we know of."]
+    #[serde(
+        rename = "firstInvestedAt",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub first_invested_at: ::std::option::Option<::std::string::String>,
+    #[doc = "Date of the most recent round we know of."]
+    #[serde(
+        rename = "lastInvestedAt",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub last_invested_at: ::std::option::Option<::std::string::String>,
+    pub stages: ::std::vec::Vec<::std::string::String>,
+}
+#[doc = "`InvestorResponseDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorResponseDto {
+    #[doc = "Null when we hold no investor with this id. A miss is free."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub data: ::std::option::Option<InvestorDataDto>,
+}
+#[doc = "`InvestorSearchDataDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorSearchDataDto {
+    #[doc = "Pass this as cursor for the next page. Null on the last page."]
+    #[serde(
+        rename = "nextCursor",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub next_cursor: ::std::option::Option<::std::string::String>,
+    pub results: ::std::vec::Vec<InvestorDto>,
+    #[doc = "Matches across all pages, when asked for."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub total: ::std::option::Option<f64>,
+    #[doc = "True when there are at least this many matches but we stopped counting."]
+    #[serde(
+        rename = "totalIsLowerBound",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub total_is_lower_bound: ::std::option::Option<bool>,
+}
+#[doc = "`InvestorSearchRequestDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorSearchRequestDto {
+    #[doc = "Headquarters countries as two-letter ISO 3166 codes (any of them)."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub countries: ::std::vec::Vec<::std::string::String>,
+    #[doc = "The nextCursor from the previous page. Send the same filters and sort with it."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub cursor: ::std::option::Option<::std::string::String>,
+    #[doc = "Only the investor at this domain."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub domain: ::std::option::Option<::std::string::String>,
+    #[doc = "Also return the number of investors that match across all pages. Free. Above 10,000 it is reported as 10,000 with totalIsLowerBound set."]
+    #[serde(
+        rename = "includeTotal",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub include_total: ::std::option::Option<bool>,
+    #[doc = "Only investors whose most recent round we know of is on or after this date."]
+    #[serde(
+        rename = "lastInvestedAfter",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub last_invested_after: ::std::option::Option<::std::string::String>,
+    #[doc = "Investors per page. Each investor returned costs 1 credit."]
+    #[serde(default = "defaults::default_nzu64::<::std::num::NonZeroU64, 20>")]
+    pub limit: ::std::num::NonZeroU64,
+    #[doc = "Only investors that backed at least this many companies."]
+    #[serde(
+        rename = "minPortfolioSize",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub min_portfolio_size: ::std::option::Option<i64>,
+    #[doc = "Words to find in the investor name, other names or domain."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub query: ::std::option::Option<::std::string::String>,
+    #[doc = "Only investors whose record changed on or after this date."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub since: ::std::option::Option<::std::string::String>,
+    #[doc = "Order of results: changed (oldest change first, the order to page the whole index in), portfolioSize (most companies backed first) or lastInvested (most recent round first). With a query, results rank by relevance first."]
+    #[serde(default = "defaults::investor_search_request_dto_sort")]
+    pub sort: InvestorSearchRequestDtoSort,
+    #[doc = "Stages the investor has backed rounds at (any of them), like pre-seed, seed, series-a, series-b, growth."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub stages: ::std::vec::Vec<::std::string::String>,
+    #[doc = "Investor types (any of them)."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub types: ::std::vec::Vec<InvestorSearchRequestDtoTypesItem>,
+}
+impl ::std::default::Default for InvestorSearchRequestDto {
+    fn default() -> Self {
+        Self {
+            countries: Default::default(),
+            cursor: Default::default(),
+            domain: Default::default(),
+            include_total: Default::default(),
+            last_invested_after: Default::default(),
+            limit: defaults::default_nzu64::<::std::num::NonZeroU64, 20>(),
+            min_portfolio_size: Default::default(),
+            query: Default::default(),
+            since: Default::default(),
+            sort: defaults::investor_search_request_dto_sort(),
+            stages: Default::default(),
+            types: Default::default(),
+        }
+    }
+}
+#[doc = "Order of results: changed (oldest change first, the order to page the whole index in), portfolioSize (most companies backed first) or lastInvested (most recent round first). With a query, results rank by relevance first."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum InvestorSearchRequestDtoSort {
+    #[serde(rename = "changed")]
+    Changed,
+    #[serde(rename = "portfolioSize")]
+    PortfolioSize,
+    #[serde(rename = "lastInvested")]
+    LastInvested,
+}
+impl ::std::fmt::Display for InvestorSearchRequestDtoSort {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Changed => f.write_str("changed"),
+            Self::PortfolioSize => f.write_str("portfolioSize"),
+            Self::LastInvested => f.write_str("lastInvested"),
+        }
+    }
+}
+impl ::std::str::FromStr for InvestorSearchRequestDtoSort {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "changed" => Ok(Self::Changed),
+            "portfolioSize" => Ok(Self::PortfolioSize),
+            "lastInvested" => Ok(Self::LastInvested),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for InvestorSearchRequestDtoSort {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for InvestorSearchRequestDtoSort {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::default::Default for InvestorSearchRequestDtoSort {
+    fn default() -> Self {
+        InvestorSearchRequestDtoSort::Changed
+    }
+}
+#[doc = "`InvestorSearchRequestDtoTypesItem`"]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum InvestorSearchRequestDtoTypesItem {
+    #[serde(rename = "vc")]
+    Vc,
+    #[serde(rename = "pe")]
+    Pe,
+    #[serde(rename = "cvc")]
+    Cvc,
+    #[serde(rename = "growth")]
+    Growth,
+    #[serde(rename = "family_office")]
+    FamilyOffice,
+    #[serde(rename = "accelerator")]
+    Accelerator,
+    #[serde(rename = "syndicate")]
+    Syndicate,
+    #[serde(rename = "angel_network")]
+    AngelNetwork,
+    #[serde(rename = "angel")]
+    Angel,
+    #[serde(rename = "other")]
+    Other,
+}
+impl ::std::fmt::Display for InvestorSearchRequestDtoTypesItem {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Vc => f.write_str("vc"),
+            Self::Pe => f.write_str("pe"),
+            Self::Cvc => f.write_str("cvc"),
+            Self::Growth => f.write_str("growth"),
+            Self::FamilyOffice => f.write_str("family_office"),
+            Self::Accelerator => f.write_str("accelerator"),
+            Self::Syndicate => f.write_str("syndicate"),
+            Self::AngelNetwork => f.write_str("angel_network"),
+            Self::Angel => f.write_str("angel"),
+            Self::Other => f.write_str("other"),
+        }
+    }
+}
+impl ::std::str::FromStr for InvestorSearchRequestDtoTypesItem {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "vc" => Ok(Self::Vc),
+            "pe" => Ok(Self::Pe),
+            "cvc" => Ok(Self::Cvc),
+            "growth" => Ok(Self::Growth),
+            "family_office" => Ok(Self::FamilyOffice),
+            "accelerator" => Ok(Self::Accelerator),
+            "syndicate" => Ok(Self::Syndicate),
+            "angel_network" => Ok(Self::AngelNetwork),
+            "angel" => Ok(Self::Angel),
+            "other" => Ok(Self::Other),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for InvestorSearchRequestDtoTypesItem {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for InvestorSearchRequestDtoTypesItem {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+#[doc = "`InvestorSearchResponseDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct InvestorSearchResponseDto {
+    pub data: InvestorSearchDataDto,
+}
 #[doc = "`JobsIndexChangePostingDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JobsIndexChangePostingDto {
@@ -8323,6 +8806,9 @@ pub mod defaults {
     }
     pub(super) fn create_monitor_dto_email() -> super::CreateMonitorDtoEmail {
         super::CreateMonitorDtoEmail::Off
+    }
+    pub(super) fn investor_search_request_dto_sort() -> super::InvestorSearchRequestDtoSort {
+        super::InvestorSearchRequestDtoSort::Changed
     }
     pub(super) fn map_request_dto_order() -> super::MapRequestDtoOrder {
         super::MapRequestDtoOrder::Newest

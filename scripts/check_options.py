@@ -19,6 +19,7 @@ PAIRS = {
     "MonitorChanges": ("UpdateMonitorDto", set()),
     "CompanySearchOptions": ("CompanySearchRequestDto", set()),
     "CompanyResolveHints": ("CompanyResolveRequestDto", {"name"}),
+    "InvestorSearchOptions": ("InvestorSearchRequestDto", set()),
 }
 
 UNIONS = {

@@ -1,7 +1,8 @@
 use hydrafetch::{
     BatchOptions, Client, CompanyResolveHints, CompanySearchOptions, ExtractOptions, Format,
-    Location, MonitorChanges, MonitorInput, MonitorPage, MonitorSchedule, MonitorTarget,
-    NewsOptions, RateResultInput, Rating, ScrapeOptions, SearchJobsOptions, WaitOptions,
+    InvestorKind, InvestorPortfolioOptions, InvestorSearchOptions, Location, MonitorChanges,
+    MonitorInput, MonitorPage, MonitorSchedule, MonitorTarget, NewsOptions, RateResultInput,
+    Rating, ScrapeOptions, SearchJobsOptions, WaitOptions,
 };
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -981,4 +982,105 @@ async fn resolve_company_sends_the_name_with_its_hints() {
     let requests = server.received_requests().await.unwrap();
     let body: Value = requests[0].body_json().unwrap();
     assert_eq!(body, json!({ "name": "Stripe", "country": "US" }));
+}
+
+fn investor_json(id: &str, kind: &str) -> Value {
+    json!({
+        "id": id, "kind": kind, "name": "Acme Ventures", "aliases": [], "type": "vc",
+        "domain": "acme.vc", "description": null,
+        "headquarters": { "city": null, "region": null, "country": "IN" },
+        "foundedYear": 2012, "linkedinUrl": null,
+        "portfolio": { "companies": 214, "stages": ["seed", "series-a"],
+            "firstInvestedAt": "2013-04-02T00:00:00.000Z", "lastInvestedAt": "2026-11-28T00:00:00.000Z" },
+        "updatedAt": "2026-12-04T15:23:39.552Z"
+    })
+}
+
+#[tokio::test]
+async fn search_investors_posts_the_filters_and_returns_the_page() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/web/investors/search"))
+        .respond_with(ok(json!({ "success": true, "data": {
+            "results": [investor_json("inv_1", "investor")], "nextCursor": "eyJvIjoxfQ",
+            "total": 96, "totalIsLowerBound": false
+        } })))
+        .mount(&server)
+        .await;
+    let hf = client_for(&server).await;
+    let options = InvestorSearchOptions {
+        types: Some(vec!["vc".to_string()]),
+        last_invested_after: Some("2026-01-01".to_string()),
+        sort: Some("portfolioSize".to_string()),
+        ..Default::default()
+    };
+    let page = hf.search_investors(Some(options)).await.unwrap();
+    assert_eq!(page.results[0].kind, InvestorKind::Investor);
+    assert_eq!(page.results[0].portfolio.companies, 214.0);
+    assert_eq!(page.next_cursor.as_deref(), Some("eyJvIjoxfQ"));
+    let requests = server.received_requests().await.unwrap();
+    let body: Value = requests[0].body_json().unwrap();
+    assert_eq!(
+        body,
+        json!({ "types": ["vc"], "lastInvestedAfter": "2026-01-01", "sort": "portfolioSize" })
+    );
+}
+
+#[tokio::test]
+async fn get_investor_reads_one_investor_and_none_for_an_unknown_id() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v1/web/investors/inv_1"))
+        .respond_with(ok(json!({ "success": true, "data": {
+            "investor": investor_json("inv_1", "company")
+        } })))
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/v1/web/investors/nobody"))
+        .respond_with(ok(json!({ "success": true, "data": null })))
+        .mount(&server)
+        .await;
+    let hf = client_for(&server).await;
+    let found = hf.get_investor("inv_1").await.unwrap().unwrap();
+    assert_eq!(found.investor.kind, InvestorKind::Company);
+    assert_eq!(found.investor.portfolio.stages, vec!["seed", "series-a"]);
+    assert!(hf.get_investor("nobody").await.unwrap().is_none());
+}
+
+#[tokio::test]
+async fn investor_portfolio_sends_the_cursor_and_limit() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v1/web/investors/inv_1/portfolio"))
+        .respond_with(ok(json!({ "success": true, "data": {
+            "companies": [{
+                "company": { "id": "org_1", "name": "Northwind", "domain": "northwind.ai" },
+                "rounds": 2, "stages": ["seed", "series-a"],
+                "firstInvestedAt": "2024-05-27T00:00:00.000Z", "lastInvestedAt": "2026-03-03T00:00:00.000Z"
+            }],
+            "nextCursor": null, "total": 1
+        } })))
+        .mount(&server)
+        .await;
+    let hf = client_for(&server).await;
+    let options = InvestorPortfolioOptions {
+        cursor: Some("eyJvIjoxMH0".to_string()),
+        limit: Some(25),
+    };
+    let page = hf
+        .investor_portfolio("inv_1", Some(options))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        page.companies[0].company.domain.as_deref(),
+        Some("northwind.ai")
+    );
+    assert_eq!(page.companies[0].rounds, 2.0);
+    assert!(page.next_cursor.is_none());
+    hf.investor_portfolio("inv_1", None).await.unwrap();
+    let requests = server.received_requests().await.unwrap();
+    assert_eq!(requests[0].url.query(), Some("cursor=eyJvIjoxMH0&limit=25"));
+    assert_eq!(requests[1].url.query(), None);
 }

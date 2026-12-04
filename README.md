@@ -281,6 +281,51 @@ loop {
 
 Enrich costs 5 credits per company found, search 1 credit per company returned with the total free, and a match 1 credit when it returns a candidate. A company we cannot find, a search with no results and a name that matches nothing are free.
 
+## Investors
+
+Find investment firms, and companies that also invest, by type, the stages they back, country, how recently they invested and how many companies they backed, then read any investor's portfolio:
+
+```rust
+use hydrafetch::{InvestorPortfolioOptions, InvestorSearchOptions};
+
+let page = hf.search_investors(Some(InvestorSearchOptions {
+    types: Some(vec!["vc".into()]),
+    stages: Some(vec!["seed".into()]),
+    countries: Some(vec!["IN".into()]),
+    last_invested_after: Some("2026-01-01".into()),
+    sort: Some("portfolioSize".into()),
+    include_total: Some(true),
+    ..Default::default()
+})).await?;
+for inv in &page.results {
+    println!("{:?} {} {}", inv.name, inv.kind, inv.portfolio.companies);
+}
+
+let id = &page.results[0].id;
+if let Some(found) = hf.get_investor(id).await? {
+    println!("{:?}", found.investor.portfolio.last_invested_at);
+}
+
+let mut cursor = None;
+loop {
+    let Some(companies) = hf.investor_portfolio(id, Some(InvestorPortfolioOptions {
+        cursor: cursor.take(),
+        limit: Some(50),
+    })).await? else { break };
+    for c in &companies.companies {
+        println!("{:?} {:?} {:?}", c.company.domain, c.stages, c.last_invested_at);
+    }
+    match companies.next_cursor {
+        Some(next) => cursor = Some(next),
+        None => break,
+    }
+}
+```
+
+`kind` is `InvestorKind::Investor` for a firm or fund and `InvestorKind::Company` for an operating company that also invests. `sort` is `changed` (the default, for paging the whole index or syncing with `since`), `portfolioSize` or `lastInvested`; with a `query`, results rank by relevance first. Portfolio companies come most recent round first. `get_investor` and `investor_portfolio` return `None` for an id we do not hold, and an id that was merged into another investor answers with that investor.
+
+Search costs 1 credit per investor returned with the total free, get 1 credit per investor found, and a portfolio 1 credit per 10 companies returned. A search with no results and an id we do not hold are free.
+
 ## Monitors
 
 Watch pages, a whole site or a search on a schedule and hear about what changed. Monitors are available on paid plans.
@@ -410,6 +455,9 @@ Connections use post-quantum key exchange (X25519MLKEM768) through the `post-qua
 | `enrich_company(domain)`, `enrich_company_by_linkedin(url)` | `Option<CompanyData>`, `None` when not found | 5 per company found |
 | `search_companies(Option<CompanySearchOptions>)` | `CompanySearchPage` (`results`, `next_cursor`, `total`) | 1 per company returned |
 | `resolve_company(name, Option<CompanyResolveHints>)` | `Vec<CompanyCandidate>`, best first | 1 when it returns a candidate |
+| `search_investors(Option<InvestorSearchOptions>)` | `InvestorSearchPage` (`results`, `next_cursor`, `total`) | 1 per investor returned |
+| `get_investor(id)` | `Option<InvestorData>`, `None` when not found | 1 per investor found |
+| `investor_portfolio(id, Option<InvestorPortfolioOptions>)` | `Option<InvestorPortfolioPage>` (`companies`, `next_cursor`, `total`), `None` when not found | 1 per 10 companies |
 | `extract(urls, Option<ExtractOptions>)` | `ExtractResult` | 5 per URL |
 | `brand(domain)` | `serde_json::Value` | 5 |
 | `logo(domain, Option<LogoOptions>)` | `serde_json::Value` | 1 |

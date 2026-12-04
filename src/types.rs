@@ -385,6 +385,46 @@ pub struct CompanyResolveHints {
     pub linkedin: Option<String>,
 }
 
+/// Narrows an investor search. Each investor returned costs 1 credit; the total is free.
+/// `types` are vc, pe, cvc, growth, family_office, accelerator, syndicate, angel_network, angel and other.
+/// `sort` is changed (the default), portfolioSize or lastInvested. `last_invested_after` and `since` take a date like 2026-11-01.
+/// Pass a page's `next_cursor` back as `cursor`, with the same filters and sort.
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InvestorSearchOptions {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub query: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub domain: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub types: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stages: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub countries: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_invested_after: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_portfolio_size: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub since: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_total: Option<bool>,
+}
+
+/// Pages a portfolio. Each 10 companies returned cost 1 credit.
+#[derive(Debug, Clone, Default)]
+pub struct InvestorPortfolioOptions {
+    pub cursor: Option<String>,
+    pub limit: Option<u32>,
+}
+
 pub type Company = crate::generated::CompanyDto;
 
 pub type CompanyHeadquarters = crate::generated::CompanyHeadquartersDto;
@@ -396,6 +436,22 @@ pub type CompanyData = crate::generated::CompanyDataDto;
 pub type CompanySearchPage = crate::generated::CompanySearchDataDto;
 
 pub type CompanyCandidate = crate::generated::CompanyCandidateDto;
+
+pub type Investor = crate::generated::InvestorDto;
+
+pub type InvestorKind = crate::generated::InvestorDtoKind;
+
+pub type InvestorPortfolioSummary = crate::generated::InvestorPortfolioSummaryDto;
+
+pub type InvestorData = crate::generated::InvestorDataDto;
+
+pub type InvestorSearchPage = crate::generated::InvestorSearchDataDto;
+
+pub type Investment = crate::generated::InvestmentDto;
+
+pub type InvestedCompany = crate::generated::InvestedCompanyDto;
+
+pub type InvestorPortfolioPage = crate::generated::InvestorPortfolioDataDto;
 
 pub type JobPay = crate::generated::JobsIndexPayDto;
 

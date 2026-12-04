@@ -503,6 +503,55 @@ impl Client {
         Ok(data.candidates)
     }
 
+    /// Returns one page of investors that match the filters: firms and funds, and companies that also invest.
+    pub async fn search_investors(
+        &self,
+        options: Option<InvestorSearchOptions>,
+    ) -> Result<InvestorSearchPage> {
+        let body = Self::merge(json!({}), options);
+        self.request(
+            reqwest::Method::POST,
+            "/v1/web/investors/search",
+            Some(body),
+            &[],
+        )
+        .await
+    }
+
+    /// Returns one investor with a summary of its portfolio, or `None` for an id we do not hold.
+    pub async fn get_investor(&self, id: &str) -> Result<Option<InvestorData>> {
+        self.request(
+            reqwest::Method::GET,
+            &format!("/v1/web/investors/{}", path_segment(id)),
+            None,
+            &[],
+        )
+        .await
+    }
+
+    /// Returns one page of the companies an investor backed, most recent round first, or `None` for an id we do not hold.
+    pub async fn investor_portfolio(
+        &self,
+        id: &str,
+        options: Option<InvestorPortfolioOptions>,
+    ) -> Result<Option<InvestorPortfolioPage>> {
+        let options = options.unwrap_or_default();
+        let mut query = Vec::new();
+        if let Some(cursor) = options.cursor {
+            query.push(("cursor", cursor));
+        }
+        if let Some(limit) = options.limit {
+            query.push(("limit", limit.to_string()));
+        }
+        self.request(
+            reqwest::Method::GET,
+            &format!("/v1/web/investors/{}/portfolio", path_segment(id)),
+            None,
+            &query,
+        )
+        .await
+    }
+
     pub async fn extract(
         &self,
         urls: &[&str],

@@ -29,7 +29,7 @@ mod tests {
             NamedGroup::X25519MLKEM768
         );
 
-        rustls::crypto::ring::default_provider()
+        aws_lc_rs::default_provider()
             .install_default()
             .expect("first install");
         assert!(post_quantum_config().is_none());

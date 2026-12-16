@@ -2600,11 +2600,20 @@ pub struct JobsIndexJobDto {
     pub description: ::std::option::Option<::std::string::String>,
     #[doc = "The company's website."]
     pub domain: ::std::string::String,
+    #[doc = "Lowest education the posting requires: high_school, associate, bachelor, master or phd, or none when it says no degree is needed. Null when it does not say."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub education: ::std::option::Option<::std::string::String>,
     #[serde(
         rename = "employmentType",
         deserialize_with = "::std::option::Option::deserialize"
     )]
     pub employment_type: ::std::option::Option<::std::string::String>,
+    #[doc = "Fewest years of experience the posting asks for. Null when it does not say, or only prefers it."]
+    #[serde(
+        rename = "experienceYears",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub experience_years: ::std::option::Option<f64>,
     #[doc = "When we first saw it open."]
     #[serde(rename = "firstSeenAt")]
     pub first_seen_at: ::std::string::String,
@@ -2622,10 +2631,27 @@ pub struct JobsIndexJobDto {
     pub region: ::std::option::Option<::std::string::String>,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub remote: ::std::option::Option<bool>,
+    #[doc = "Level read from the title: intern, junior, senior, lead, manager, director, vp or c-level. Null when the title does not say."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub seniority: ::std::option::Option<::std::string::String>,
+    #[doc = "Tools and technologies the title and description name."]
+    pub skills: ::std::vec::Vec<::std::string::String>,
     pub title: ::std::string::String,
     #[doc = "Link to the employer's posting."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub url: ::std::option::Option<::std::string::String>,
+    #[doc = "True when the posting says it sponsors work visas, false when it says it does not. Null when it does not say."]
+    #[serde(
+        rename = "visaSponsorship",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub visa_sponsorship: ::std::option::Option<bool>,
+    #[doc = "onsite, hybrid or remote, when the posting says. Null when it does not."]
+    #[serde(
+        rename = "workArrangement",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub work_arrangement: ::std::option::Option<::std::string::String>,
 }
 #[doc = "`JobsIndexPayDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -2657,6 +2683,18 @@ pub struct JobsIndexSearchRequestDto {
     #[doc = "A city, region or country the job location must mention."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub location: ::std::option::Option<JobsIndexSearchRequestDtoLocation>,
+    #[doc = "Only jobs whose posting requires at most this level: none, high_school, associate, bachelor, master or phd. Jobs that state no requirement are left out."]
+    #[serde(
+        rename = "maxEducation",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_education: ::std::option::Option<JobsIndexSearchRequestDtoMaxEducation>,
+    #[doc = "Only jobs whose posting asks for at most this many years of experience. Jobs that state no number are left out."]
+    #[serde(
+        rename = "maxExperienceYears",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub max_experience_years: ::std::option::Option<i64>,
     #[doc = "Only jobs posted in the last N days. A job the board gives no date for counts from when it appeared on a board we were already reading, and is left out when it was already listed the first time we read the company."]
     #[serde(
         rename = "postedWithinDays",
@@ -2671,6 +2709,12 @@ pub struct JobsIndexSearchRequestDto {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub remote_only: ::std::option::Option<bool>,
+    #[doc = "true keeps only jobs whose posting says it sponsors a work visa, false only those that say it does not. Jobs that do not say are left out either way."]
+    #[serde(
+        rename = "visaSponsorship",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub visa_sponsorship: ::std::option::Option<bool>,
 }
 #[doc = "A city, region or country the job location must mention."]
 #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -2720,6 +2764,73 @@ impl<'de> ::serde::Deserialize<'de> for JobsIndexSearchRequestDtoLocation {
             .map_err(|e: self::error::ConversionError| {
                 <D::Error as ::serde::de::Error>::custom(e.to_string())
             })
+    }
+}
+#[doc = "Only jobs whose posting requires at most this level: none, high_school, associate, bachelor, master or phd. Jobs that state no requirement are left out."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum JobsIndexSearchRequestDtoMaxEducation {
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "high_school")]
+    HighSchool,
+    #[serde(rename = "associate")]
+    Associate,
+    #[serde(rename = "bachelor")]
+    Bachelor,
+    #[serde(rename = "master")]
+    Master,
+    #[serde(rename = "phd")]
+    Phd,
+}
+impl ::std::fmt::Display for JobsIndexSearchRequestDtoMaxEducation {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::None => f.write_str("none"),
+            Self::HighSchool => f.write_str("high_school"),
+            Self::Associate => f.write_str("associate"),
+            Self::Bachelor => f.write_str("bachelor"),
+            Self::Master => f.write_str("master"),
+            Self::Phd => f.write_str("phd"),
+        }
+    }
+}
+impl ::std::str::FromStr for JobsIndexSearchRequestDtoMaxEducation {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "none" => Ok(Self::None),
+            "high_school" => Ok(Self::HighSchool),
+            "associate" => Ok(Self::Associate),
+            "bachelor" => Ok(Self::Bachelor),
+            "master" => Ok(Self::Master),
+            "phd" => Ok(Self::Phd),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for JobsIndexSearchRequestDtoMaxEducation {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for JobsIndexSearchRequestDtoMaxEducation {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
     }
 }
 #[doc = "Words to find in the job title, description or skills. Every word must appear."]

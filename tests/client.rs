@@ -429,13 +429,17 @@ async fn search_jobs_posts_the_query_and_returns_the_list() {
             "department": null, "location": "Berlin", "country": "DE",
             "region": null, "remote": false, "employmentType": null,
             "postedAt": null, "firstSeenAt": "2026-11-01T00:00:00Z", "url": null,
-            "applyUrl": null, "pay": { "min": 70000, "max": null, "currency": "EUR", "interval": "year" }
+            "applyUrl": null, "pay": { "min": 70000, "max": null, "currency": "EUR", "interval": "year" },
+            "seniority": null, "skills": [], "workArrangement": null,
+            "experienceYears": 2, "visaSponsorship": null, "education": "bachelor"
         }] })))
         .mount(&server)
         .await;
     let hf = client_for(&server).await;
     let options = SearchJobsOptions {
         location: Some("Berlin".to_string()),
+        visa_sponsorship: Some(false),
+        max_experience_years: Some(0),
         limit: Some(20),
         ..Default::default()
     };
@@ -449,7 +453,13 @@ async fn search_jobs_posts_the_query_and_returns_the_list() {
     let body: Value = requests[0].body_json().unwrap();
     assert_eq!(
         body,
-        json!({ "query": "data engineer", "location": "Berlin", "limit": 20 })
+        json!({
+            "query": "data engineer",
+            "location": "Berlin",
+            "visaSponsorship": false,
+            "maxExperienceYears": 0,
+            "limit": 20
+        })
     );
 }
 

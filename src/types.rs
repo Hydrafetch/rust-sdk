@@ -335,6 +335,12 @@ pub struct SearchJobsOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remote_only: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub visa_sponsorship: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_experience_years: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_education: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub posted_within_days: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<u32>,

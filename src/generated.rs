@@ -231,9 +231,9 @@ impl ::std::convert::TryFrom<::std::string::String> for BrandAssetDtoVariant {
     }
 }
 #[doc = "`BrandBatchDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct BrandBatchDto {
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    #[doc = "The domains to resolve, up to 50 in one request."]
     pub domains: ::std::vec::Vec<::std::string::String>,
 }
 #[doc = "`BrandBatchResponseDto`"]
@@ -1700,6 +1700,7 @@ pub struct CreateMonitorDto {
     #[doc = "Send the workspace owner a daily email listing what this monitor found. Nothing is sent on a day without changes."]
     #[serde(default = "defaults::create_monitor_dto_email")]
     pub email: CreateMonitorDtoEmail,
+    #[doc = "A name to tell this monitor apart from your others."]
     pub name: CreateMonitorDtoName,
     #[doc = "How many days of check history to keep."]
     #[serde(
@@ -1707,9 +1708,11 @@ pub struct CreateMonitorDto {
         default = "defaults::default_nzu64::<::std::num::NonZeroU64, 30>"
     )]
     pub retention_days: ::std::num::NonZeroU64,
+    #[doc = "How often the monitor checks."]
     pub schedule: MonitorScheduleDto,
     #[doc = "What to watch, up to 10 targets: pages, a whole site, or a search."]
     pub targets: ::std::vec::Vec<CreateMonitorDtoTargetsItem>,
+    #[doc = "Register a callback to be notified of changes instead of polling."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub webhook: ::std::option::Option<MonitorWebhookDto>,
 }
@@ -1769,7 +1772,7 @@ impl ::std::default::Default for CreateMonitorDtoEmail {
         CreateMonitorDtoEmail::Off
     }
 }
-#[doc = "`CreateMonitorDtoName`"]
+#[doc = "A name to tell this monitor apart from your others."]
 #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct CreateMonitorDtoName(::std::string::String);
@@ -5399,6 +5402,7 @@ pub struct NewsRequestDto {
     pub max_age: ::std::option::Option<u64>,
     #[doc = "What to find news about."]
     pub query: NewsRequestDtoQuery,
+    #[doc = "How to scrape each result when scrapeResults is on. Same options as a single scrape."]
     #[serde(
         rename = "scrapeOptions",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -5932,6 +5936,7 @@ pub struct ScrapeFormatRequestDto {
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub include_tags: ::std::vec::Vec<::std::string::String>,
+    #[doc = "Fetch the page as if from this country and with these preferred languages, for sites that change prices or content by region."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub location: ::std::option::Option<LocationDto>,
     #[doc = "Serve from cache if a capture of this URL is younger than this many milliseconds. Omit for the default window, two days for a page and one hour for a feed; 0 always fetches fresh. Capped at 7 days."]
@@ -6197,6 +6202,7 @@ pub struct ScrapeOptionsDto {
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub include_tags: ::std::vec::Vec<::std::string::String>,
+    #[doc = "Fetch the page as if from this country and with these preferred languages, for sites that change prices or content by region."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub location: ::std::option::Option<LocationDto>,
     #[doc = "Serve a page from cache if younger than this many milliseconds."]
@@ -6429,6 +6435,7 @@ pub struct ScrapeRequestDto {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub json_options: ::std::option::Option<JsonOptionsDto>,
+    #[doc = "Fetch the page as if from this country and with these preferred languages, for sites that change prices or content by region."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub location: ::std::option::Option<LocationDto>,
     #[doc = "Serve from cache if a capture of this URL is younger than this many milliseconds. Omit for the default window, two days for a page and one hour for a feed; 0 always fetches fresh. Capped at 7 days."]
@@ -6938,6 +6945,7 @@ pub struct SearchRequestDto {
     pub limit: ::std::option::Option<::std::num::NonZeroU64>,
     #[doc = "What to search the web for."]
     pub query: SearchRequestDtoQuery,
+    #[doc = "How to scrape each result when scrapeResults is on. Same options as a single scrape."]
     #[serde(
         rename = "scrapeOptions",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -7752,6 +7760,7 @@ pub struct UpdateMonitorDto {
     #[doc = "Send the workspace owner a daily email listing what this monitor found. Nothing is sent on a day without changes."]
     #[serde(default = "defaults::update_monitor_dto_email")]
     pub email: UpdateMonitorDtoEmail,
+    #[doc = "A name to tell this monitor apart from your others."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub name: ::std::option::Option<UpdateMonitorDtoName>,
     #[doc = "How many days of check history to keep."]
@@ -7760,6 +7769,7 @@ pub struct UpdateMonitorDto {
         default = "defaults::update_monitor_dto_retention_days"
     )]
     pub retention_days: f64,
+    #[doc = "How often the monitor checks."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub schedule: ::std::option::Option<MonitorScheduleDto>,
     #[doc = "Pause a monitor or start it again."]
@@ -7768,6 +7778,7 @@ pub struct UpdateMonitorDto {
     #[doc = "What to watch, up to 10 targets: pages, a whole site, or a search."]
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub targets: ::std::vec::Vec<UpdateMonitorDtoTargetsItem>,
+    #[doc = "Register a callback to be notified of changes instead of polling."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub webhook: ::std::option::Option<MonitorWebhookDto>,
 }
@@ -7840,7 +7851,7 @@ impl ::std::default::Default for UpdateMonitorDtoEmail {
         UpdateMonitorDtoEmail::Off
     }
 }
-#[doc = "`UpdateMonitorDtoName`"]
+#[doc = "A name to tell this monitor apart from your others."]
 #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
 pub struct UpdateMonitorDtoName(::std::string::String);

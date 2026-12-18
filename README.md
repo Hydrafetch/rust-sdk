@@ -490,7 +490,7 @@ Failed requests are not billed. Pricing does not vary with page difficulty, so t
 
 ## Links
 
-- [Documentation](https://docs.hydrafetch.com)
+- [Documentation](https://hydrafetch.com/docs)
 - [API reference on docs.rs](https://docs.rs/hydrafetch)
 - [OpenAPI specification](https://api.hydrafetch.com/openapi.json)
 - Other clients: [Node](https://github.com/Hydrafetch/node-sdk) · [Python](https://github.com/Hydrafetch/python-sdk) · [Go](https://github.com/Hydrafetch/go-sdk) · [Ruby](https://github.com/Hydrafetch/ruby-sdk) · [PHP](https://github.com/Hydrafetch/php-sdk)

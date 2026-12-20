@@ -7145,6 +7145,12 @@ pub struct SearchResultItemDto {
     #[doc = "The scraped page for this result, or null when scraping is off or unavailable."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub data: ::std::option::Option<WebScrapeDataDto>,
+    #[doc = "When the page was published, as the search engine dated it: exact when it gives a date, otherwise worked out from a stated age such as 2 days ago. Null when the engine gives no date."]
+    #[serde(
+        rename = "publishedAt",
+        deserialize_with = "::std::option::Option::deserialize"
+    )]
+    pub published_at: ::std::option::Option<::std::string::String>,
     #[doc = "The result's position in the ranked list."]
     pub rank: i64,
     #[doc = "A short snippet describing the result."]

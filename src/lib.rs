@@ -664,9 +664,17 @@ impl Client {
                     .collect()
             })
             .unwrap_or_default();
+        let meta = payload
+            .get("meta")
+            .and_then(|m| crate::generated::WebResponseMeta::deserialize(m).ok())
+            .unwrap_or_else(|| crate::generated::WebResponseMeta {
+                credits_used: 0,
+                request_id: self.last_request_id().unwrap_or_default(),
+            });
         Ok(BatchAccepted {
             batch_id: job_id(&payload, "batchId")?,
             invalid_urls,
+            meta,
             status: crate::generated::BatchAcceptedDtoStatus::Queued,
         })
     }

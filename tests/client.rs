@@ -741,9 +741,12 @@ async fn submit_batch_says_which_urls_were_skipped() {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/v1/web/batch"))
-        .respond_with(ResponseTemplate::new(201).set_body_json(
-            json!({ "batchId": "b_1", "status": "queued", "invalidUrls": ["htps//a"] }),
-        ))
+        .respond_with(ResponseTemplate::new(201).set_body_json(json!({
+            "batchId": "b_1",
+            "status": "queued",
+            "invalidUrls": ["htps//a"],
+            "meta": { "requestId": "r_1", "creditsUsed": 0 }
+        })))
         .mount(&server)
         .await;
     let hf = client_for(&server).await;
@@ -752,8 +755,12 @@ async fn submit_batch_says_which_urls_were_skipped() {
         .await
         .unwrap();
     assert_eq!(
-        (accepted.batch_id.as_str(), accepted.invalid_urls),
-        ("b_1", vec!["htps//a".to_string()])
+        (
+            accepted.batch_id.as_str(),
+            accepted.invalid_urls,
+            accepted.meta.request_id.as_str()
+        ),
+        ("b_1", vec!["htps//a".to_string()], "r_1")
     );
 }
 

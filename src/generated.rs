@@ -16,6 +16,7 @@ pub struct BatchAcceptedDto {
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub invalid_urls: ::std::vec::Vec<::std::string::String>,
+    pub meta: WebResponseMeta,
     #[doc = "The job has been accepted."]
     pub status: BatchAcceptedDtoStatus,
 }
@@ -242,6 +243,7 @@ pub struct BrandBatchResponseDto {
     #[doc = "One entry per requested domain, in the order you sent them. Null where unresolved."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub data: ::std::option::Option<::std::vec::Vec<WebBrandDataDto>>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`BrandColorDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -466,6 +468,7 @@ pub struct BrandLogoResponseDto {
     #[doc = "Null when we hold no mark for the domain. A domain with no logo is free."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub data: ::std::option::Option<LogoDescriptionDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`BrandNaicsDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -554,11 +557,13 @@ pub struct BrandResponseDto {
     #[doc = "Null when the domain could not be resolved at all. Unresolved domains are free."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub data: ::std::option::Option<WebBrandDataDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`BrandSearchResponseDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct BrandSearchResponseDto {
     pub data: WebBrandSearchDataDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`BrandSearchResultDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -587,6 +592,7 @@ pub struct BrandSocialDto {
 pub struct CallAcceptedDto {
     #[serde(rename = "jobId")]
     pub job_id: ::std::string::String,
+    pub meta: WebResponseMeta,
     #[doc = "Poll this path until the status is completed or failed."]
     pub poll: ::std::string::String,
     pub status: CallAcceptedDtoStatus,
@@ -655,6 +661,7 @@ pub struct CallJobStateDto {
     pub error: ::std::option::Option<CallJobErrorDto>,
     #[serde(rename = "jobId")]
     pub job_id: ::std::string::String,
+    pub meta: WebResponseMeta,
     #[doc = "When completed: exactly the body the call returns when it answers in time."]
     #[serde(default, skip_serializing_if = "::serde_json::Map::is_empty")]
     pub result: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
@@ -982,6 +989,7 @@ impl<'de> ::serde::Deserialize<'de> for CompanyResolveRequestDtoName {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct CompanyResolveResponseDto {
     pub data: CompanyResolveDataDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`CompanyResponseDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -989,6 +997,7 @@ pub struct CompanyResponseDto {
     #[doc = "Null when we could not find the company. A miss is free."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub data: ::std::option::Option<CompanyDataDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`CompanySearchDataDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -1223,6 +1232,7 @@ impl<'de> ::serde::Deserialize<'de> for CompanySearchRequestDtoQuery {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct CompanySearchResponseDto {
     pub data: CompanySearchDataDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`CrawlAcceptedDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -1230,6 +1240,7 @@ pub struct CrawlAcceptedDto {
     #[doc = "Poll this crawl id for progress and results."]
     #[serde(rename = "crawlId")]
     pub crawl_id: ::std::string::String,
+    pub meta: WebResponseMeta,
     #[doc = "The job has been accepted."]
     pub status: CrawlAcceptedDtoStatus,
 }
@@ -1548,6 +1559,7 @@ impl ::std::convert::TryFrom<::std::string::String> for CrawlRequestDtoSitemap {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct CrawlStatusEnvelopeDto {
     pub data: CrawlStatusPageDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`CrawlStatusPageDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -1974,6 +1986,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtractRequestDtoPrompt {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct ExtractResponseDto {
     pub data: ExtractResultDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`ExtractResultDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -2011,6 +2024,7 @@ pub struct ImagesRequestDto {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct ImagesResponseDto {
     pub data: WebImagesDataDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`InvestedCompanyDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -2233,6 +2247,7 @@ pub struct InvestorPortfolioResponseDto {
     #[doc = "Null when we hold no investor with this id. A miss is free."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub data: ::std::option::Option<InvestorPortfolioDataDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`InvestorPortfolioSummaryDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -2259,6 +2274,7 @@ pub struct InvestorResponseDto {
     #[doc = "Null when we hold no investor with this id. A miss is free."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub data: ::std::option::Option<InvestorDataDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`InvestorSearchDataDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -2494,6 +2510,7 @@ impl ::std::convert::TryFrom<::std::string::String> for InvestorSearchRequestDto
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct InvestorSearchResponseDto {
     pub data: InvestorSearchDataDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`JobsIndexChangePostingDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -2541,6 +2558,7 @@ pub struct JobsIndexChangesRequestDto {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JobsIndexChangesResponseDto {
     pub data: ::std::vec::Vec<JobsIndexCompanyChangesDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`JobsIndexCompanyChangesDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -2890,6 +2908,7 @@ impl<'de> ::serde::Deserialize<'de> for JobsIndexSearchRequestDtoQuery {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JobsIndexSearchResponseDto {
     pub data: ::std::vec::Vec<JobsIndexJobDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`JsonOptionsDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
@@ -3360,6 +3379,7 @@ impl<'de> ::serde::Deserialize<'de> for MapRequestDtoSitemapInclude {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct MapResponseDto {
     pub data: MapResultDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`MapResultDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -3484,11 +3504,13 @@ impl ::std::convert::TryFrom<::std::string::String> for MonitorChangeDtoStatus {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct MonitorCheckEnvelopeDto {
     pub data: MonitorCheckResponseDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`MonitorCheckListDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct MonitorCheckListDto {
     pub data: ::std::vec::Vec<MonitorCheckSummaryDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`MonitorCheckResponseDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -3779,10 +3801,17 @@ impl ::std::convert::TryFrom<::std::string::String> for MonitorCheckSummaryDtoTr
         value.parse()
     }
 }
+#[doc = "`MonitorCheckSummaryEnvelopeDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct MonitorCheckSummaryEnvelopeDto {
+    pub data: MonitorCheckSummaryDto,
+    pub meta: WebResponseMeta,
+}
 #[doc = "`MonitorEnvelopeDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct MonitorEnvelopeDto {
     pub data: MonitorResponseDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`MonitorFieldChangeDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -3806,6 +3835,7 @@ pub struct MonitorJudgeDto {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct MonitorListDto {
     pub data: ::std::vec::Vec<MonitorResponseDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`MonitorPagesTargetDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -5539,6 +5569,7 @@ impl ::std::default::Default for NewsRequestDtoTimeRange {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct NewsResponseDto {
     pub data: NewsResultDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`NewsResultDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -5873,6 +5904,7 @@ impl ::std::convert::TryFrom<::std::string::String> for ResultFeedbackDtoReasons
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct ResultFeedbackResponseDto {
     pub data: ResultFeedbackDataDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`ScrapeFormatRequestDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -6730,6 +6762,7 @@ impl<'de> ::serde::Deserialize<'de> for ScrapeRequestDtoWaitForSelector {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct ScrapeResponseDto {
     pub data: WebScrapeDataDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`ScrapeStatusResponseDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -6740,6 +6773,7 @@ pub struct ScrapeStatusResponseDto {
     #[doc = "Present when the job failed."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub error: ::std::option::Option<::std::string::String>,
+    pub meta: WebResponseMeta,
     #[doc = "Job state."]
     pub status: ScrapeStatusResponseDtoStatus,
 }
@@ -6919,6 +6953,7 @@ impl ::std::convert::TryFrom<::std::string::String> for ScreenshotRequestDtoView
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct ScreenshotResponseDto {
     pub data: WebScreenshotDataDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`SearchRequestDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -7077,6 +7112,7 @@ impl ::std::convert::TryFrom<::std::string::String> for SearchRequestDtoTimeRang
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct SearchResponseDto {
     pub data: SearchResultDto,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`SearchResultDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -7663,6 +7699,7 @@ pub struct StyleguideResponseDto {
     #[doc = "Null when the domain could not be rendered. An unresolved domain is free."]
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub data: ::std::option::Option<WebStyleguideDataDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`StyleguideTabDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -8216,6 +8253,16 @@ pub struct WebQualityDto {
     #[doc = "How trustworthy the extraction is, from 0 to 1. High when independent checks corroborate substantial content; near zero when the page yielded almost nothing."]
     pub confidence: f64,
 }
+#[doc = "Every successful response carries this next to its data."]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct WebResponseMeta {
+    #[doc = "Credits this request charged. Work that runs on after the answer, such as a crawl or a call answered with 202, is charged when it finishes, and its result carries its own meta."]
+    #[serde(rename = "creditsUsed")]
+    pub credits_used: i64,
+    #[doc = "The id of this request, the same as the X-Request-Id header. Quote it when contacting support."]
+    #[serde(rename = "requestId")]
+    pub request_id: ::std::string::String,
+}
 #[doc = "`WebScrapeDataDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct WebScrapeDataDto {
@@ -8706,6 +8753,7 @@ impl ::std::convert::TryFrom<::std::string::String> for WebUsageDtoFreshness {
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct WebhookDeliveriesResponseDto {
     pub deliveries: ::std::vec::Vec<WebhookDeliveryDto>,
+    pub meta: WebResponseMeta,
 }
 #[doc = "`WebhookDeliveryDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]

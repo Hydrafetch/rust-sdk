@@ -378,7 +378,6 @@ impl Client {
             .await
     }
 
-
     pub async fn map(&self, url: &str, options: Option<MapOptions>) -> Result<MapResult> {
         let body = Self::merge(json!({ "url": url }), options);
         self.request(reqwest::Method::POST, "/v1/web/map", Some(body), &[])

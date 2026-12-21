@@ -63,7 +63,7 @@ Option structs implement `Default`, so fill in what you need and spread the rest
 | `Format::Json` | `json` | schema-shaped JSON |
 | `Format::Brand` | — | the site's brand record |
 
-Every field on `ScrapeResult` is an `Option` or an empty list, because only the formats you request are populated. `hf.markdown(url)` returns the `String` directly.
+Every field on `ScrapeResult` is an `Option` or an empty list, because only the formats you request are populated.
 
 ```rust
 let page = hf.scrape("https://example.com/article", Some(ScrapeOptions {
@@ -458,7 +458,6 @@ Connections use post-quantum key exchange (X25519MLKEM768) through the `post-qua
 | Method | Returns | Credits |
 | --- | --- | --- |
 | `scrape(url, Option<ScrapeOptions>)` | `ScrapeResult` | 1 |
-| `markdown(url)` | `String` | 1 |
 | `map(url, Option<MapOptions>)` | `MapResult` | 1 |
 | `search(query, Option<SearchOptions>)` | `SearchResult` | 1 + 1 per scraped result |
 | `news(query, Option<NewsOptions>)` | `NewsResult` | 1 + 1 per article read; free when empty |

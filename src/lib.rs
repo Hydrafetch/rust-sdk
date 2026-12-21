@@ -378,18 +378,6 @@ impl Client {
             .await
     }
 
-    pub async fn markdown(&self, url: &str) -> Result<String> {
-        let page = self
-            .scrape(
-                url,
-                Some(ScrapeOptions {
-                    formats: Some(vec![Format::Markdown]),
-                    ..Default::default()
-                }),
-            )
-            .await?;
-        Ok(page.markdown.unwrap_or_default())
-    }
 
     pub async fn map(&self, url: &str, options: Option<MapOptions>) -> Result<MapResult> {
         let body = Self::merge(json!({ "url": url }), options);

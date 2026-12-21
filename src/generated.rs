@@ -108,14 +108,17 @@ pub struct BrandAssetDto {
     #[doc = "The colours in the asset itself. A logo's own palette is the brand's, by definition."]
     pub colors: ::std::vec::Vec<BrandColorDto>,
     pub format: ::std::string::String,
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub height: ::std::option::Option<i64>,
     #[doc = "What kind of mark this is."]
     pub kind: BrandAssetDtoKind,
-    #[serde(deserialize_with = "::std::option::Option::deserialize")]
-    pub resolution: ::std::option::Option<BrandResolutionDto>,
     #[doc = "Public and immutable, so it can be embedded anywhere."]
     pub url: ::std::string::String,
     #[doc = "Which background the asset is legible on. `mono` is a single-colour mark that works on both."]
     pub variant: BrandAssetDtoVariant,
+    #[doc = "Pixels; null for a vector with no intrinsic size."]
+    #[serde(deserialize_with = "::std::option::Option::deserialize")]
+    pub width: ::std::option::Option<i64>,
 }
 #[doc = "What kind of mark this is."]
 #[derive(
@@ -444,6 +447,121 @@ impl ::std::convert::TryFrom<::std::string::String> for BrandFontDtoRole {
         value.parse()
     }
 }
+#[doc = "`BrandIndustryDto`"]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+pub struct BrandIndustryDto {
+    pub code: ::std::string::String,
+    #[doc = "How much evidence the classification found, not a model's self-report."]
+    pub confidence: f64,
+    #[doc = "How specific the answer is. `industry_group` is the 4-digit level, `national_industry` the 6-digit one."]
+    pub level: BrandIndustryDtoLevel,
+    pub sector: BrandNaicsSectorDto,
+    #[doc = "The classification the code belongs to."]
+    pub standard: BrandIndustryDtoStandard,
+    pub title: ::std::string::String,
+}
+#[doc = "How specific the answer is. `industry_group` is the 4-digit level, `national_industry` the 6-digit one."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum BrandIndustryDtoLevel {
+    #[serde(rename = "sector")]
+    Sector,
+    #[serde(rename = "industry_group")]
+    IndustryGroup,
+    #[serde(rename = "national_industry")]
+    NationalIndustry,
+}
+impl ::std::fmt::Display for BrandIndustryDtoLevel {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Sector => f.write_str("sector"),
+            Self::IndustryGroup => f.write_str("industry_group"),
+            Self::NationalIndustry => f.write_str("national_industry"),
+        }
+    }
+}
+impl ::std::str::FromStr for BrandIndustryDtoLevel {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "sector" => Ok(Self::Sector),
+            "industry_group" => Ok(Self::IndustryGroup),
+            "national_industry" => Ok(Self::NationalIndustry),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for BrandIndustryDtoLevel {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for BrandIndustryDtoLevel {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+#[doc = "The classification the code belongs to."]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum BrandIndustryDtoStandard {
+    #[serde(rename = "naics")]
+    Naics,
+}
+impl ::std::fmt::Display for BrandIndustryDtoStandard {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Naics => f.write_str("naics"),
+        }
+    }
+}
+impl ::std::str::FromStr for BrandIndustryDtoStandard {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "naics" => Ok(Self::Naics),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for BrandIndustryDtoStandard {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for BrandIndustryDtoStandard {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 #[doc = "`BrandLinksDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct BrandLinksDto {
@@ -461,14 +579,6 @@ pub struct BrandLinksDto {
     pub privacy: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub terms: ::std::option::Option<::std::string::String>,
-}
-#[doc = "`BrandLogoResponseDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct BrandLogoResponseDto {
-    #[doc = "Null when we hold no mark for the domain. A domain with no logo is free."]
-    #[serde(deserialize_with = "::std::option::Option::deserialize")]
-    pub data: ::std::option::Option<LogoDescriptionDto>,
-    pub meta: WebResponseMeta,
 }
 #[doc = "`BrandNaicsDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -541,15 +651,6 @@ impl ::std::convert::TryFrom<::std::string::String> for BrandNaicsDtoLevel {
 pub struct BrandNaicsSectorDto {
     pub code: ::std::string::String,
     pub title: ::std::string::String,
-}
-#[doc = "`BrandResolutionDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct BrandResolutionDto {
-    #[doc = "Width over height — what a caller reserves layout space with."]
-    #[serde(rename = "aspectRatio")]
-    pub aspect_ratio: f64,
-    pub height: i64,
-    pub width: i64,
 }
 #[doc = "`BrandResponseDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -2008,24 +2109,6 @@ pub struct FieldProvenanceDto {
     #[doc = "The exact short passage the value was drawn from, or an empty string if none."]
     pub evidence: ::std::string::String,
 }
-#[doc = "`ImagesRequestDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct ImagesRequestDto {
-    #[doc = "Serve from cache if a capture of this URL is younger than this many milliseconds. Omit for the default window; 0 always fetches fresh. Capped at 7 days."]
-    #[serde(
-        rename = "maxAge",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub max_age: ::std::option::Option<i64>,
-    #[doc = "The URL to harvest images from. Must be http(s)."]
-    pub url: ::std::string::String,
-}
-#[doc = "`ImagesResponseDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct ImagesResponseDto {
-    pub data: WebImagesDataDto,
-    pub meta: WebResponseMeta,
-}
 #[doc = "`InvestedCompanyDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct InvestedCompanyDto {
@@ -2979,82 +3062,6 @@ pub struct LocationDto {
     #[doc = "Preferred content languages, most-preferred first."]
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub languages: ::std::vec::Vec<::std::string::String>,
-}
-#[doc = "`LogoDescriptionDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct LogoDescriptionDto {
-    #[serde(deserialize_with = "::std::option::Option::deserialize")]
-    pub blurhash: ::std::option::Option<::std::string::String>,
-    pub domain: ::std::string::String,
-    #[serde(
-        rename = "dominantColor",
-        deserialize_with = "::std::option::Option::deserialize"
-    )]
-    pub dominant_color: ::std::option::Option<::std::string::String>,
-    pub format: ::std::string::String,
-    #[serde(deserialize_with = "::std::option::Option::deserialize")]
-    pub height: ::std::option::Option<i64>,
-    pub kind: ::std::string::String,
-    #[doc = "Public and immutable, so it can be embedded anywhere."]
-    pub url: ::std::string::String,
-    pub variant: LogoDescriptionDtoVariant,
-    #[serde(deserialize_with = "::std::option::Option::deserialize")]
-    pub width: ::std::option::Option<i64>,
-}
-#[doc = "`LogoDescriptionDtoVariant`"]
-#[derive(
-    :: serde :: Deserialize,
-    :: serde :: Serialize,
-    Clone,
-    Copy,
-    Debug,
-    Eq,
-    Hash,
-    Ord,
-    PartialEq,
-    PartialOrd,
-)]
-pub enum LogoDescriptionDtoVariant {
-    #[serde(rename = "light")]
-    Light,
-    #[serde(rename = "dark")]
-    Dark,
-    #[serde(rename = "mono")]
-    Mono,
-}
-impl ::std::fmt::Display for LogoDescriptionDtoVariant {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        match *self {
-            Self::Light => f.write_str("light"),
-            Self::Dark => f.write_str("dark"),
-            Self::Mono => f.write_str("mono"),
-        }
-    }
-}
-impl ::std::str::FromStr for LogoDescriptionDtoVariant {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        match value {
-            "light" => Ok(Self::Light),
-            "dark" => Ok(Self::Dark),
-            "mono" => Ok(Self::Mono),
-            _ => Err("invalid value".into()),
-        }
-    }
-}
-impl ::std::convert::TryFrom<&str> for LogoDescriptionDtoVariant {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for LogoDescriptionDtoVariant {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
 }
 #[doc = "`MapRequestDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
@@ -5906,284 +5913,6 @@ pub struct ResultFeedbackResponseDto {
     pub data: ResultFeedbackDataDto,
     pub meta: WebResponseMeta,
 }
-#[doc = "`ScrapeFormatRequestDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct ScrapeFormatRequestDto {
-    #[doc = "Return a job id immediately instead of waiting for the result. Poll GET /v1/web/scrape/{id}. Opt in only: a synchronous call never degrades to a job id on its own, so you get a page or an error, not two response shapes."]
-    #[serde(
-        rename = "async",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub async_: ::std::option::Option<bool>,
-    #[doc = "Remove ads and tracking elements. Default true."]
-    #[serde(
-        rename = "blockAds",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub block_ads: ::std::option::Option<bool>,
-    #[doc = "Request body, sent verbatim. Only used when `method` is POST. Set the content type yourself via `headers`; nothing is assumed about the format."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub body: ::std::option::Option<ScrapeFormatRequestDtoBody>,
-    #[doc = "Only serve from cache. If there is no fresh cached copy, return 404 instead of fetching."]
-    #[serde(
-        rename = "cacheOnly",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub cache_only: ::std::option::Option<bool>,
-    #[doc = "Remove cookie and consent banners. Default true. Set false to keep them; a banner the site adds with scripts after load is kept only when the page is rendered."]
-    #[serde(
-        rename = "dismissCookies",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub dismiss_cookies: ::std::option::Option<bool>,
-    #[doc = "Close newsletter and promotion popups when the page is rendered. Default true. Set false to keep them."]
-    #[serde(
-        rename = "dismissPopups",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub dismiss_popups: ::std::option::Option<bool>,
-    #[doc = "CSS selectors to strip before extraction."]
-    #[serde(
-        rename = "excludeTags",
-        default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
-    )]
-    pub exclude_tags: ::std::vec::Vec<::std::string::String>,
-    #[doc = "Extra request headers to send when fetching the page."]
-    #[serde(
-        default,
-        skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-    )]
-    pub headers: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
-    #[doc = "Keep inline links in the markdown. By default links are kept wherever the page text carries them. Set true to keep them on every page, or false for the densest prose."]
-    #[serde(
-        rename = "includeLinks",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub include_links: ::std::option::Option<bool>,
-    #[doc = "CSS selectors to keep. When set, only matching elements are considered."]
-    #[serde(
-        rename = "includeTags",
-        default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
-    )]
-    pub include_tags: ::std::vec::Vec<::std::string::String>,
-    #[doc = "Fetch the page as if from this country and with these preferred languages, for sites that change prices or content by region."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub location: ::std::option::Option<LocationDto>,
-    #[doc = "Serve from cache if a capture of this URL is younger than this many milliseconds. Omit for the default window, two days for a page and one hour for a feed; 0 always fetches fresh. Capped at 7 days."]
-    #[serde(
-        rename = "maxAge",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub max_age: ::std::option::Option<i64>,
-    #[doc = "HTTP method to fetch the URL with. Use POST for endpoints that only answer a POST, such as JSON and GraphQL APIs. Defaults to GET."]
-    #[serde(default = "defaults::scrape_format_request_dto_method")]
-    pub method: ScrapeFormatRequestDtoMethod,
-    #[doc = "Render the page as a phone would see it: a phone-sized screen, touch and a mobile browser identity. Use it for sites that serve different content to phones."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub mobile: ::std::option::Option<bool>,
-    #[doc = "Return only the main content, dropping nav/boilerplate. Default true."]
-    #[serde(
-        rename = "onlyMainContent",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub only_main_content: ::std::option::Option<bool>,
-    #[doc = "Preserve document structure (headings, lists, tables) over prose density — good for marketing and service pages. Default off."]
-    #[serde(
-        rename = "preferStructure",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub prefer_structure: ::std::option::Option<bool>,
-    #[doc = "Strip inline base64 images from the output. Default true."]
-    #[serde(
-        rename = "removeBase64Images",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub remove_base64_images: ::std::option::Option<bool>,
-    #[doc = "Always read the page in a browser, as a visitor sees it once its scripts have run. Default false: the page is read in a browser only when its HTML is not enough. Combine with dismissCookies and dismissPopups set to false to keep what scripts add after load."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub render: ::std::option::Option<bool>,
-    #[doc = "Persist the capture for later re-extraction. Default true."]
-    #[serde(
-        rename = "storeInCache",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub store_in_cache: ::std::option::Option<bool>,
-    #[doc = "Overall time budget for the request, in milliseconds."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub timeout: ::std::option::Option<i64>,
-    #[doc = "The URL to scrape. Must be http(s); a bare domain such as example.com is read over https."]
-    pub url: ::std::string::String,
-    #[doc = "Extra milliseconds to let the page settle before capture."]
-    #[serde(
-        rename = "waitFor",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub wait_for: ::std::option::Option<i64>,
-    #[doc = "A CSS selector to wait for before capture. The page is rendered in a browser and read once an element matching it exists, or when the time budget runs out, in which case the result says the element never appeared."]
-    #[serde(
-        rename = "waitForSelector",
-        skip_serializing_if = "::std::option::Option::is_none"
-    )]
-    pub wait_for_selector: ::std::option::Option<ScrapeFormatRequestDtoWaitForSelector>,
-}
-#[doc = "Request body, sent verbatim. Only used when `method` is POST. Set the content type yourself via `headers`; nothing is assumed about the format."]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[serde(transparent)]
-pub struct ScrapeFormatRequestDtoBody(::std::string::String);
-impl ::std::ops::Deref for ScrapeFormatRequestDtoBody {
-    type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
-        &self.0
-    }
-}
-impl ::std::convert::From<ScrapeFormatRequestDtoBody> for ::std::string::String {
-    fn from(value: ScrapeFormatRequestDtoBody) -> Self {
-        value.0
-    }
-}
-impl ::std::str::FromStr for ScrapeFormatRequestDtoBody {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 65536usize {
-            return Err("longer than 65536 characters".into());
-        }
-        Ok(Self(value.to_string()))
-    }
-}
-impl ::std::convert::TryFrom<&str> for ScrapeFormatRequestDtoBody {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for ScrapeFormatRequestDtoBody {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl<'de> ::serde::Deserialize<'de> for ScrapeFormatRequestDtoBody {
-    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
-    where
-        D: ::serde::Deserializer<'de>,
-    {
-        ::std::string::String::deserialize(deserializer)?
-            .parse()
-            .map_err(|e: self::error::ConversionError| {
-                <D::Error as ::serde::de::Error>::custom(e.to_string())
-            })
-    }
-}
-#[doc = "HTTP method to fetch the URL with. Use POST for endpoints that only answer a POST, such as JSON and GraphQL APIs. Defaults to GET."]
-#[derive(
-    :: serde :: Deserialize,
-    :: serde :: Serialize,
-    Clone,
-    Copy,
-    Debug,
-    Eq,
-    Hash,
-    Ord,
-    PartialEq,
-    PartialOrd,
-)]
-pub enum ScrapeFormatRequestDtoMethod {
-    #[serde(rename = "GET")]
-    Get,
-    #[serde(rename = "POST")]
-    Post,
-}
-impl ::std::fmt::Display for ScrapeFormatRequestDtoMethod {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        match *self {
-            Self::Get => f.write_str("GET"),
-            Self::Post => f.write_str("POST"),
-        }
-    }
-}
-impl ::std::str::FromStr for ScrapeFormatRequestDtoMethod {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        match value {
-            "GET" => Ok(Self::Get),
-            "POST" => Ok(Self::Post),
-            _ => Err("invalid value".into()),
-        }
-    }
-}
-impl ::std::convert::TryFrom<&str> for ScrapeFormatRequestDtoMethod {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for ScrapeFormatRequestDtoMethod {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::default::Default for ScrapeFormatRequestDtoMethod {
-    fn default() -> Self {
-        ScrapeFormatRequestDtoMethod::Get
-    }
-}
-#[doc = "A CSS selector to wait for before capture. The page is rendered in a browser and read once an element matching it exists, or when the time budget runs out, in which case the result says the element never appeared."]
-#[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-#[serde(transparent)]
-pub struct ScrapeFormatRequestDtoWaitForSelector(::std::string::String);
-impl ::std::ops::Deref for ScrapeFormatRequestDtoWaitForSelector {
-    type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
-        &self.0
-    }
-}
-impl ::std::convert::From<ScrapeFormatRequestDtoWaitForSelector> for ::std::string::String {
-    fn from(value: ScrapeFormatRequestDtoWaitForSelector) -> Self {
-        value.0
-    }
-}
-impl ::std::str::FromStr for ScrapeFormatRequestDtoWaitForSelector {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        if value.chars().count() > 500usize {
-            return Err("longer than 500 characters".into());
-        }
-        Ok(Self(value.to_string()))
-    }
-}
-impl ::std::convert::TryFrom<&str> for ScrapeFormatRequestDtoWaitForSelector {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for ScrapeFormatRequestDtoWaitForSelector {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl<'de> ::serde::Deserialize<'de> for ScrapeFormatRequestDtoWaitForSelector {
-    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
-    where
-        D: ::serde::Deserializer<'de>,
-    {
-        ::std::string::String::deserialize(deserializer)?
-            .parse()
-            .map_err(|e: self::error::ConversionError| {
-                <D::Error as ::serde::de::Error>::custom(e.to_string())
-            })
-    }
-}
 #[doc = "`ScrapeOptionsDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
 pub struct ScrapeOptionsDto {
@@ -6439,7 +6168,7 @@ pub struct ScrapeRequestDto {
         skip_serializing_if = "::std::vec::Vec::is_empty"
     )]
     pub exclude_tags: ::std::vec::Vec<::std::string::String>,
-    #[doc = "What to return. Omit for Markdown only. `structured` is the page's own data (no LLM, cheapest); `summary` and `json` are LLM-backed and cost more."]
+    #[doc = "What to return. Omit for Markdown only. `structured` is the page's own data (no LLM, cheapest); `images` lists the page's images with alt text and size at no extra cost; `summary` and `json` are LLM-backed and cost more."]
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub formats: ::std::vec::Vec<ScrapeRequestDtoFormatsItem>,
     #[doc = "Extra request headers to send when fetching the page."]
@@ -6601,6 +6330,8 @@ pub enum ScrapeRequestDtoFormatsItem {
     Links,
     #[serde(rename = "structured")]
     Structured,
+    #[serde(rename = "images")]
+    Images,
     #[serde(rename = "summary")]
     Summary,
     #[serde(rename = "json")]
@@ -6616,6 +6347,7 @@ impl ::std::fmt::Display for ScrapeRequestDtoFormatsItem {
             Self::RawHtml => f.write_str("rawHtml"),
             Self::Links => f.write_str("links"),
             Self::Structured => f.write_str("structured"),
+            Self::Images => f.write_str("images"),
             Self::Summary => f.write_str("summary"),
             Self::Json => f.write_str("json"),
             Self::Brand => f.write_str("brand"),
@@ -6631,6 +6363,7 @@ impl ::std::str::FromStr for ScrapeRequestDtoFormatsItem {
             "rawHtml" => Ok(Self::RawHtml),
             "links" => Ok(Self::Links),
             "structured" => Ok(Self::Structured),
+            "images" => Ok(Self::Images),
             "summary" => Ok(Self::Summary),
             "json" => Ok(Self::Json),
             "brand" => Ok(Self::Brand),
@@ -7693,14 +7426,6 @@ pub struct StyleguideRadiusDto {
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub default: ::std::option::Option<::std::string::String>,
 }
-#[doc = "`StyleguideResponseDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct StyleguideResponseDto {
-    #[doc = "Null when the domain could not be rendered. An unresolved domain is free."]
-    #[serde(deserialize_with = "::std::option::Option::deserialize")]
-    pub data: ::std::option::Option<WebStyleguideDataDto>,
-    pub meta: WebResponseMeta,
-}
 #[doc = "`StyleguideTabDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct StyleguideTabDto {
@@ -8042,6 +7767,9 @@ pub struct WebBrandDataDto {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub founded_year: ::std::option::Option<f64>,
+    #[doc = "Industry, as a real NAICS code rather than a phrase nobody can group on."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub industry: ::std::option::Option<BrandIndustryDto>,
     #[serde(
         rename = "legalName",
         skip_serializing_if = "::std::option::Option::is_none"
@@ -8054,9 +7782,6 @@ pub struct WebBrandDataDto {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub meta_description: ::std::option::Option<::std::string::String>,
-    #[doc = "Industry, as a real NAICS code rather than a phrase nobody can group on."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub naics: ::std::option::Option<BrandNaicsDto>,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub name: ::std::option::Option<::std::string::String>,
     #[doc = "A phone number the site publishes for the company."]
@@ -8076,6 +7801,9 @@ pub struct WebBrandDataDto {
     pub socials: ::std::vec::Vec<BrandSocialDto>,
     #[doc = "Per-field provenance, keyed by field name. Lets you tell \"their markup says this\" from \"a model guessed this\"."]
     pub sources: ::std::collections::HashMap<::std::string::String, BrandFieldProvenanceDto>,
+    #[doc = "The design system, present when you ask for it with `include=styleguide`. Null when the site could not be read."]
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub styleguide: ::std::option::Option<WebStyleguideDataDto>,
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub tagline: ::std::option::Option<::std::string::String>,
 }
@@ -8224,17 +7952,6 @@ pub struct WebImageDto {
     #[serde(deserialize_with = "::std::option::Option::deserialize")]
     pub width: ::std::option::Option<i64>,
 }
-#[doc = "`WebImagesDataDto`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-pub struct WebImagesDataDto {
-    #[doc = "The final URL after any redirects."]
-    #[serde(rename = "finalUrl")]
-    pub final_url: ::std::string::String,
-    #[doc = "Every image found on the page, with its metadata."]
-    pub images: ::std::vec::Vec<WebImageDto>,
-    #[doc = "The URL you requested."]
-    pub url: ::std::string::String,
-}
 #[doc = "`WebLinksDto`"]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct WebLinksDto {
@@ -8277,6 +7994,9 @@ pub struct WebScrapeDataDto {
     #[doc = "Cleaned main-content HTML. Returned when `html` is requested."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub html: ::std::option::Option<::std::string::String>,
+    #[doc = "Returned when `images` is requested: every image on the page, with its metadata."]
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub images: ::std::vec::Vec<WebImageDto>,
     #[doc = "Schema-shaped JSON. Returned when `json` is requested (LLM-backed)."]
     #[serde(default, skip_serializing_if = "::serde_json::Map::is_empty")]
     pub json: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
@@ -8593,9 +8313,6 @@ pub struct WebStyleguideDataDto {
     #[doc = "Whether the page as first loaded is light or dark. `colors` describe this mode."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub mode: ::std::option::Option<WebStyleguideDataDtoMode>,
-    #[doc = "The page that was read, when you asked for one with `url`."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
-    pub page: ::std::option::Option<::std::string::String>,
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub radius: ::std::option::Option<StyleguideRadiusDto>,
     #[serde(
@@ -8997,9 +8714,6 @@ pub mod defaults {
     }
     pub(super) fn news_request_dto_time_range() -> super::NewsRequestDtoTimeRange {
         super::NewsRequestDtoTimeRange::Week
-    }
-    pub(super) fn scrape_format_request_dto_method() -> super::ScrapeFormatRequestDtoMethod {
-        super::ScrapeFormatRequestDtoMethod::Get
     }
     pub(super) fn scrape_request_dto_method() -> super::ScrapeRequestDtoMethod {
         super::ScrapeRequestDtoMethod::Get

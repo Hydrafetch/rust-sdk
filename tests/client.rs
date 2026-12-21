@@ -113,28 +113,73 @@ async fn extract_sends_location_and_headers() {
 }
 
 #[tokio::test]
-async fn get_endpoints_use_query_parameters() {
+async fn brand_asks_for_the_styleguide_fresh() {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
-        .and(path("/v1/web/brand/logo"))
+        .and(path("/v1/web/brand"))
         .and(query_param("domain", "stripe.com"))
-        .and(query_param("theme", "dark"))
+        .and(query_param("include", "styleguide"))
+        .and(query_param("maxAge", "0"))
+        .respond_with(ok(json!({ "success": true, "data": {} })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let hf = client_for(&server).await;
+    let _ = hf
+        .brand_with(
+            "stripe.com",
+            hydrafetch::BrandOptions {
+                include: vec![hydrafetch::BrandInclude::Styleguide],
+                max_age: Some(0),
+            },
+        )
+        .await;
+}
+
+#[tokio::test]
+async fn brand_without_options_sends_only_the_domain() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/v1/web/brand"))
+        .respond_with(ok(json!({ "success": true, "data": {} })))
+        .mount(&server)
+        .await;
+
+    let hf = client_for(&server).await;
+    let _ = hf.brand("stripe.com").await;
+    let requests = server.received_requests().await.unwrap();
+    assert_eq!(requests[0].url.query(), Some("domain=stripe.com"));
+}
+
+#[tokio::test]
+async fn scrape_images_format_is_sent_and_typed() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/v1/web/scrape"))
         .respond_with(ok(
-            json!({ "success": true, "data": { "url": "https://img", "domain": "stripe.com", "width": null, "height": null, "dominantColor": null, "blurhash": null, "format": "png", "kind": "icon", "variant": "light" } }),
+            json!({ "success": true, "data": { "url": "u", "finalUrl": "u", "redirected": false, "status": 200, "cached": false, "metadata": { "title": null, "structure": "markdown", "pageType": "article", "wordCount": 2, "description": null, "language": null, "author": null, "siteName": null, "publishedTime": null, "modifiedTime": null, "image": null }, "images": [{ "src": "https://x/a.png", "alt": "A", "width": 10, "height": 20 }] } }),
         ))
         .mount(&server)
         .await;
 
     let hf = client_for(&server).await;
-    hf.logo(
-        "stripe.com",
-        Some(hydrafetch::LogoOptions {
-            theme: Some("dark".into()),
-            kind: None,
-        }),
-    )
-    .await
-    .unwrap();
+    let page = hf
+        .scrape(
+            "https://example.com",
+            Some(ScrapeOptions {
+                formats: Some(vec![Format::Images]),
+                ..Default::default()
+            }),
+        )
+        .await
+        .unwrap();
+
+    let body: Value = server.received_requests().await.unwrap()[0]
+        .body_json()
+        .unwrap();
+    assert_eq!(body["formats"], json!(["images"]));
+    assert_eq!(page.images[0].src, "https://x/a.png");
 }
 
 #[tokio::test]
@@ -345,27 +390,6 @@ async fn job_polling_times_out() {
         .unwrap_err();
 
     assert!(err.is_timeout());
-}
-
-#[tokio::test]
-async fn styleguide_reads_one_page_fresh() {
-    let server = MockServer::start().await;
-    Mock::given(method("GET"))
-        .and(path("/v1/web/styleguide"))
-        .and(query_param("url", "https://stripe.com/pricing"))
-        .and(query_param("maxAge", "0"))
-        .respond_with(ok(json!({ "success": true, "data": {} })))
-        .expect(1)
-        .mount(&server)
-        .await;
-
-    let hf = client_for(&server).await;
-    let _ = hf
-        .styleguide_with(
-            "https://stripe.com/pricing",
-            hydrafetch::StyleguideOptions { max_age: Some(0) },
-        )
-        .await;
 }
 
 #[tokio::test]

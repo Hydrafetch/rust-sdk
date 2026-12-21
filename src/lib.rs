@@ -563,50 +563,18 @@ impl Client {
     }
 
     pub async fn brand(&self, domain: &str) -> Result<BrandResult> {
-        self.request(
-            reqwest::Method::GET,
-            "/v1/web/brand",
-            None,
-            &[("domain", domain.to_string())],
-        )
-        .await
+        self.brand_with(domain, BrandOptions::default()).await
     }
 
-    pub async fn logo(&self, domain: &str, options: Option<LogoOptions>) -> Result<LogoResult> {
+    pub async fn brand_with(&self, domain: &str, options: BrandOptions) -> Result<BrandResult> {
         let mut query = vec![("domain", domain.to_string())];
-        if let Some(opts) = options {
-            if let Some(theme) = opts.theme {
-                query.push(("theme", theme));
-            }
-            if let Some(kind) = opts.kind {
-                query.push(("type", kind));
-            }
+        for include in &options.include {
+            query.push(("include", include.as_str().to_string()));
         }
-        self.request(reqwest::Method::GET, "/v1/web/brand/logo", None, &query)
-            .await
-    }
-
-    pub async fn styleguide(&self, domain_or_url: &str) -> Result<StyleguideResult> {
-        self.styleguide_with(domain_or_url, StyleguideOptions::default())
-            .await
-    }
-
-    pub async fn styleguide_with(
-        &self,
-        domain_or_url: &str,
-        options: StyleguideOptions,
-    ) -> Result<StyleguideResult> {
-        let lower = domain_or_url.to_ascii_lowercase();
-        let key = if lower.starts_with("http://") || lower.starts_with("https://") {
-            "url"
-        } else {
-            "domain"
-        };
-        let mut query = vec![(key, domain_or_url.to_string())];
         if let Some(max_age) = options.max_age {
             query.push(("maxAge", max_age.to_string()));
         }
-        self.request(reqwest::Method::GET, "/v1/web/styleguide", None, &query)
+        self.request(reqwest::Method::GET, "/v1/web/brand", None, &query)
             .await
     }
 
@@ -618,16 +586,6 @@ impl Client {
         let body = Self::merge(json!({ "url": url }), options);
         self.request(reqwest::Method::POST, "/v1/web/screenshot", Some(body), &[])
             .await
-    }
-
-    pub async fn images(&self, url: &str) -> Result<ImagesResult> {
-        self.request(
-            reqwest::Method::POST,
-            "/v1/web/images",
-            Some(json!({ "url": url })),
-            &[],
-        )
-        .await
     }
 
     pub async fn start_crawl(&self, url: &str, options: Option<CrawlOptions>) -> Result<String> {

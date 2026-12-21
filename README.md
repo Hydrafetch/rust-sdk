@@ -58,11 +58,22 @@ Option structs implement `Default`, so fill in what you need and spread the rest
 | `Format::RawHtml` | `raw_html` | the untouched response body |
 | `Format::Links` | `links` | every link on the page |
 | `Format::Structured` | `structured` | the page's own JSON-LD and microdata |
+| `Format::Images` | `images` | every image on the page with its alt text and size |
 | `Format::Summary` | `summary` | a short summary |
 | `Format::Json` | `json` | schema-shaped JSON |
 | `Format::Brand` | — | the site's brand record |
 
-Every field on `ScrapeResult` is an `Option`, because only the formats you request are populated. `hf.markdown(url)` returns the `String` directly.
+Every field on `ScrapeResult` is an `Option` or an empty list, because only the formats you request are populated. `hf.markdown(url)` returns the `String` directly.
+
+```rust
+let page = hf.scrape("https://example.com/article", Some(ScrapeOptions {
+    formats: Some(vec![Format::Images]),
+    ..Default::default()
+})).await?;
+for image in &page.images {
+    println!("{} {:?}", image.src, image.alt);
+}
+```
 
 ## Structured extraction
 
@@ -366,12 +377,13 @@ A page read costs 1 credit, a site costs 1 per check plus 1 per new page read, a
 ## Brand data
 
 ```rust
-use hydrafetch::LogoOptions;
+use hydrafetch::{BrandInclude, BrandOptions};
 
 hf.brand("stripe.com").await?;                                              // logos, colours, fonts, socials
-hf.logo("stripe.com", Some(LogoOptions { theme: Some("dark".into()), kind: None })).await?;
-hf.styleguide("stripe.com").await?;                                         // computed design system
-hf.styleguide_with("https://stripe.com/pricing", StyleguideOptions { max_age: Some(0) }).await?; // one page, read fresh
+hf.brand_with("stripe.com", BrandOptions {
+    include: vec![BrandInclude::Styleguide],                                // add the computed design system
+    max_age: Some(0),                                                       // read the design system fresh
+}).await?;
 ```
 
 For logos in a browser use [`@hydrafetch/client-sdk`](https://github.com/Hydrafetch/client-sdk) with a publishable key. Those bill against logo pulls rather than credits.
@@ -459,11 +471,8 @@ Connections use post-quantum key exchange (X25519MLKEM768) through the `post-qua
 | `get_investor(id)` | `Option<InvestorData>`, `None` when not found | 1 per investor found |
 | `investor_portfolio(id, Option<InvestorPortfolioOptions>)` | `Option<InvestorPortfolioPage>` (`companies`, `next_cursor`, `total`), `None` when not found | 1 per 10 companies |
 | `extract(urls, Option<ExtractOptions>)` | `ExtractResult` | 5 per URL |
-| `brand(domain)` | `serde_json::Value` | 5 |
-| `logo(domain, Option<LogoOptions>)` | `serde_json::Value` | 1 |
-| `styleguide(domain_or_url)`, `styleguide_with(domain_or_url, options)` | `serde_json::Value` | 10 |
+| `brand(domain)`, `brand_with(domain, BrandOptions)` | `BrandResult` | 5, or 15 with the styleguide |
 | `screenshot(url, Option<ScreenshotOptions>)` | `ScreenshotResult` | 5 |
-| `images(url)` | `ImagesResult` | 1 |
 | `crawl(url, opts, wait)`, `batch(urls, opts, wait)` | `Job` | 1 per page |
 | `start_crawl`, `start_batch` | `String` | 1 per page |
 | `submit_batch(urls, options)` | `BatchAccepted` (`batch_id`, `status`, `invalid_urls`) | 1 per page |

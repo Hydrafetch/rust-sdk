@@ -12,6 +12,7 @@ pub enum Format {
     Structured,
     Summary,
     Json,
+    Images,
     Brand,
 }
 
@@ -229,14 +230,22 @@ impl crate::generated::CrawlStatusPageDto {
     }
 }
 
-#[derive(Debug, Clone, Default)]
-pub struct LogoOptions {
-    pub theme: Option<String>,
-    pub kind: Option<String>,
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BrandInclude {
+    Styleguide,
+}
+
+impl BrandInclude {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            BrandInclude::Styleguide => "styleguide",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default)]
-pub struct StyleguideOptions {
+pub struct BrandOptions {
+    pub include: Vec<BrandInclude>,
     pub max_age: Option<u64>,
 }
 
@@ -266,8 +275,6 @@ pub struct ScreenshotOptions {
 pub type ScreenshotResult = crate::generated::WebScreenshotDataDto;
 
 pub type PageImage = crate::generated::WebImageDto;
-
-pub type ImagesResult = crate::generated::WebImagesDataDto;
 
 #[derive(Debug, Clone)]
 pub struct WaitOptions {
@@ -508,10 +515,6 @@ pub type MapLink = crate::generated::MapUrlEntryDto;
 pub type Webhook = crate::generated::WebhookDto;
 
 pub type BrandResult = crate::generated::WebBrandDataDto;
-
-pub type LogoResult = crate::generated::LogoDescriptionDto;
-
-pub type StyleguideResult = crate::generated::WebStyleguideDataDto;
 
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
